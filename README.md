@@ -1,0 +1,57 @@
+# Bengkel
+
+Bengkel is a local-first project planner. Sketch an idea, connect it to a note, then drag it into **To do**. The same card follows you from the canvas to the task board and timeline.
+
+[Open the canvas](https://bengkel.io/app/#/canvas) · [User guide](app/README.md) · [MIT license](LICENSE)
+
+![The Kopi Club project in Bengkel, with three notes above the task board and drawing tools on the left](docs/kopi-club.png)
+
+## Run locally
+
+You need Git and Node.js 22 or newer. The app and build use only browser and Node.js APIs.
+
+```sh
+git clone https://github.com/enonforetsam/bengkel-browser.git
+cd bengkel-browser
+npm start
+```
+
+Open [127.0.0.1:4173](http://127.0.0.1:4173/) in your browser. Try the Kopi Club example or start a blank project. The example saves on your first edit. Restart the command after changing source files.
+
+To host your own copy, run `npm run build` and serve the contents of `app/dist/` from an HTTPS static host. The app uses relative asset paths and hash routes. Keep the host and path stable for shared links. The hosted version at bengkel.io also versions its assets and redirects www to the main domain.
+
+## Where your work goes
+
+- The browser stores your projects in IndexedDB by default. A supported browser can also write to a folder you select. Each browser profile and origin has its own storage. A localhost copy starts separately from bengkel.io.
+- Before switching browsers or clearing site data, use **More options → Download backup**. Keep the ZIP private. **Import backup** restores your notes, drawings, cards and attachments.
+- **Share** encodes selected content in a link. Anyone who has the link can read it. Later edits stay local. Links cannot be revoked.
+- Planning and drawing work without a key or account. Optional AI requests send the context you select to your chosen provider. The [user guide](app/README.md#local-briefs-and-optional-ai) describes the data and key settings.
+
+## Explore the code
+
+| Area | Start here |
+| --- | --- |
+| App entry and project views | [index.html](app/src/index.html) and [workspace.js](app/src/workspace.js) |
+| Canvas tools, connectors and positioning | [ideas.js](app/src/ideas.js) |
+| Project files, storage and backups | [shell.js](app/src/shell.js) and [lib](app/src/lib/) |
+| Snapshot links | [share.js](app/src/share.js) |
+| Optional provider requests | [chat.js](app/src/lib/chat.js) |
+| Static build | [build.js](app/build.js) |
+
+## Contributing
+
+Run `npm test` for the Node.js checks. Browser tests use Playwright with Chromium in temporary profiles and mock the AI providers.
+
+```sh
+npm install --no-save --package-lock=false playwright@1.65.2
+npx playwright install chromium
+npm run test:browser
+```
+
+You can also point `PLAYWRIGHT` at an existing Playwright module and `CHROMIUM` at a browser executable. See [the test list](app/README.md#tests) to run individual checks.
+
+For a bug report, include the browser, steps to reproduce with sample data and the result you expected. Keep real projects, keys, backup ZIPs and share links out of public issues. For a pull request, describe the change and the checks you ran. If it affects storage, test a reload and a ZIP restore into a fresh profile.
+
+## License
+
+Bengkel's code and original artwork are available under the [MIT License](LICENSE). The bundled [icons](app/src/icons.js) retain the Lucide ISC notice. The three typefaces ship with their SIL Open Font License notices in [web/fonts](web/fonts/).

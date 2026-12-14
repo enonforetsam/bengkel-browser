@@ -1,0 +1,43 @@
+/* Browser edition: the banner above the shared UI, the settings dialog, a few small controls.
+   Uses the shared tokens from app.css only (no values of its own), so both themes work. */
+.bk-host{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-4);padding:var(--space-1) var(--space-4);min-height:36px;background:var(--accent-tint);border-bottom:1px solid var(--border);font-size:var(--text-sm);color:var(--fg)}
+.bk-host-line{margin:0;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.bk-host-line a{display:inline-flex;align-items:center;min-height:var(--target)}
+.bk-host .bk-status:empty{display:none}
+.bk-host{padding-block:0}
+.bk-host .bk-status:not(:empty){padding-block:var(--space-2)}
+@media(max-width:600px){.bk-host-line{width:100%}}
+/* First visit already offers the main action in the empty state. */
+.bk-head:has(+ .bk-home .bk-state .wb-add) .bk-head-a{display:none}
+.bk-host a{color:var(--accent)}
+.bk-status{margin:0;font-size:inherit;color:var(--fg-muted)}
+.bk-status.is-bad{color:var(--crit)}
+.bk-dialog{max-width:min(40rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);width:100%;padding:0;border:1px solid var(--border-strong);border-radius:var(--radius-xl);background:var(--surface);color:var(--fg);box-shadow:var(--shadow-lg);overflow:auto}
+.bk-dialog[open]{animation:bk-pop var(--dur-3) var(--ease-out)}
+.bk-dialog::backdrop{background:var(--scrim)}
+.bk-dialog-head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-5);background:var(--surface);border-bottom:1px solid var(--border)}
+.bk-dialog-head h2{margin:0;font-family:var(--font-display);font-size:var(--text-lg);font-weight:700}
+.bk-sec{padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--border)}
+.bk-sec:last-child{border-bottom:0}
+.bk-sec h3{margin:0 0 var(--space-2);font-size:var(--text-md)}
+.bk-dialog .bk-field{margin:var(--space-2) 0}
+.bk-dialog .bk-field input,.bk-dialog .bk-field select{width:100%}
+.bk-inline{min-width:12rem;flex:1 1 12rem}
+.bk-tools{display:flex;flex-direction:column;gap:var(--space-2)}
+.bk-pop{display:inline-block;vertical-align:top}
+.bk-pop>summary{list-style:none;cursor:pointer}
+.bk-pop>summary::-webkit-details-marker{display:none}
+.bk-pop[open]{display:block;width:100%}
+.bk-pop[open]>.wb-form{margin-top:var(--space-2);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-2)}
+.bk-dialog label{font-size:var(--text-sm);font-weight:600}
+.bk-dialog .wb-check{font-weight:400}
+.bk-dialog input[type=text],.bk-dialog input[type=password],.bk-dialog select,.bk-inline,.bk-edit{min-height:var(--target);padding:var(--space-2) var(--space-3);border:1px solid var(--control-border);border-radius:var(--radius-md);background:var(--surface-2);color:var(--fg);font:var(--text-base)/1.4 var(--font-ui)}
+.bk-edit{display:block;width:100%;margin:var(--space-2) 0;font-family:var(--font-mono);font-size:var(--text-sm)}
+.bk-dialog .wb-hint{margin:var(--space-1) 0 var(--space-2)}
+.bk-dialog p{margin:var(--space-2) 0}
+.bk-dialog .wb-actions{margin:var(--space-2) 0}
+
+.bk-first-actions{justify-content:center}
+.bk-state .bk-sample-error{color:var(--crit)}
+.bk-sample-error:empty{display:none}
+@media(max-width:480px){.bk-first-actions{flex-direction:column;align-items:stretch}}

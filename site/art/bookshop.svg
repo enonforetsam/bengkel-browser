@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 212" fill="#201b16">
+  <title>Shophouses in the late afternoon</title>
+  <defs>
+    <!-- Ordered two-ink screens for sky, plaster, reflected light and deep shadow. -->
+    <pattern id="light" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#edab65"/>
+      <path d="M0 0h1.6v1.6H0zM2 2h1.6v1.6H2z"/>
+    </pattern>
+    <pattern id="half" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4"/>
+      <path fill="#edab65" d="M0 0h2v2H0zM2 2h2v2H2z"/>
+    </pattern>
+    <pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4"/>
+      <path fill="#edab65" d="M0 0h1.5v1.5H0zM2 2h1.5v1.5H2z"/>
+    </pattern>
+    <pattern id="slat" width="12" height="4" patternUnits="userSpaceOnUse">
+      <rect width="12" height="4"/>
+      <rect width="12" height="1.1" fill="#edab65"/>
+    </pattern>
+    <pattern id="tile" width="8" height="9" patternUnits="userSpaceOnUse">
+      <rect width="8" height="9" fill="url(#shade)"/>
+      <path d="M0 0h4v8H0z"/>
+    </pattern>
+    <g id="window">
+      <path d="M0 79V24A21 21 0 0 1 42 24V79" fill="#edab65"/>
+      <path d="M4 74V23A17 17 0 0 1 38 23V74"/>
+      <path d="M4 24h34M21 24V5m0 19L8 12m13 12 13-12m-13 12v51" stroke="#edab65" stroke-width="2"/>
+      <path d="M6 27h12v38H6zM24 27h12v38H24z" fill="url(#slat)"/>
+      <path d="M6 58h12V26H6v6l9 6zM24 49h12V26H24z"/>
+      <path d="M-2 75h48v5H-2zM0 81h44v5H0z"/>
+      <path d="M-4 72h50v3H-4z" fill="#edab65"/>
+      <path d="M-1 19A22 22 0 0 1 43 19M0 19v55" stroke-width="2.2" stroke="#201b16" fill="none"/>
+    </g>
+    <g id="bay">
+      <path d="M0 0h175v222H0Z" fill="url(#light)"/>
+      <path d="M0 12h175v7L96 17l-5 8-66 8-2 30-12 10L2 42z"/>
+      <path d="M0 23h18v81H0zM55 18h10v86H55zM110 18h10v86h-10zM159 18h16v86h-16z" fill="url(#half)"/>
+      <path d="M-4-3h184v10H-4zm2 12h178v4H-2zM0 101h175v11H0z"/>
+      <path d="M-4-3h182v3H-4zM-2 8h178v2H-2zM3 16h4v85H3zM163 16h4v85h-4zM-2 99h180v5H-2z" fill="#edab65"/>
+      <use href="#window" transform="translate(12 17)"/>
+      <use href="#window" transform="translate(66 17)"/>
+      <use href="#window" transform="translate(120 17)"/>
+      <path d="M0 110h175v109H0z" fill="url(#shade)"/>
+      <path d="M0 112h175v22H0zM8 149h159v68H8z"/>
+      <path d="M0 134h175l10 13H-8Z" fill="url(#light)"/>
+      <path d="M-10 147h196v9H-10z"/>
+      <path d="M2 156h12v70H2zm155 0h13v70h-13zM44 156h7v70h-7zM83 156h7v70h-7z" fill="url(#half)"/>
+    </g>
+    <g id="gable">
+      <path d="M0 0V-10L20-11V-18L47-20L64-39H105L130-17H153V-11H175V0" fill="url(#half)"/>
+      <path d="M0-9h32l29-29h46l31 30h38" stroke="#201b16" stroke-width="7" fill="none"/>
+      <path d="M0-8h32l29-29h46l31 30h38" stroke="#edab65" stroke-width="2" fill="none"/>
+      <path d="M47-6 65-27h37l21 21"/>
+      <circle cx="84" cy="-16" r="6" fill="url(#light)"/>
+    </g>
+    <g id="palm">
+      <path d="M0 0C26-18 66-19 91 21C70 6 57 3 43 1Q35-5 0 0"/>
+      <path d="M7-2l3 19 1-19 9 21-4-24 13 30-5-31 15 27-3-20 15 28L46 0l14 28-3-21 15 24-3-16 14 18-6-19-15-12-24-8Z"/>
+    </g>
+  </defs>
+  <rect width="600" height="212" fill="#edab65"/>
+  <path d="M0 0h600v77L430 64 275 41 106 42 0 30Z" fill="url(#light)"/>
+  <path d="M0 136 268 82 398 77 600 97V212H0Z" fill="url(#shade)"/>
+  <path d="M0 147 104 109 127 127 144 125 167 167 260 160V212H0Z"/>
+  <g transform="translate(-92 116) skewY(-18) scale(.9 .87)">
+    <use href="#bay"/>
+    <path d="m0 0 14-25h161V0" fill="url(#tile)"/>
+  </g>
+  <g transform="translate(65 66) skewY(-18)">
+    <use href="#bay"/>
+    <path d="M0 0v-18h175V0z" fill="url(#shade)"/>
+    <path d="M-8-1h190" stroke="#201b16" stroke-width="9"/>
+    <path d="M-8-3h190" stroke="#edab65" stroke-width="3"/>
+  </g>
+  <path d="M240-2 302 69V212H240Z" fill="url(#shade)"/>
+  <path d="M242 18 302 80V212H242Z"/>
+  <g transform="translate(242 20) skewY(13)">
+    <use href="#bay"/>
+    <use href="#gable"/>
+    <text x="87" y="128" text-anchor="middle" fill="#edab65" font-family="serif" font-weight="bold" font-size="14" letter-spacing="2.6">KEDAI BUKU</text>
+  </g>
+  <g transform="translate(417 67) skewY(13) scale(.8 .85)">
+    <use href="#bay"/>
+    <use href="#gable"/>
+  </g>
+  <g transform="translate(556 105) skewY(13) scale(.65 .75)">
+    <use href="#bay"/>
+    <use href="#gable"/>
+  </g>
+  <path d="M402 41h7v129h-7zM381 39h44v4h-44zM382 44h6v16h-6z"/>
+  <path d="M372 54h28v87h-28z" stroke="#edab65" stroke-width="2"/>
+  <text x="386" y="74" text-anchor="middle" fill="#edab65" font-size="16" font-weight="bold" font-family="serif"><tspan x="386">B</tspan><tspan x="386" dy="18">U</tspan><tspan x="386" dy="18">K</tspan><tspan x="386" dy="18">U</tspan></text>
+  <path d="M0-14Q226 120 612 1M-10 7Q214 119 614 9M376-23Q496 81 656 34" fill="none" stroke="#201b16" stroke-width="2"/>
+  <path d="M522 230Q537 113 583 39L592 41Q549 135 553 230"/>
+  <g transform="translate(583 42)">
+    <use href="#palm" transform="scale(-1.5 .98) rotate(-31)"/>
+    <use href="#palm" transform="scale(-1.65 1.4) rotate(7)"/>
+    <use href="#palm" transform="scale(-1.4 1.75) rotate(30)"/>
+    <use href="#palm" transform="scale(-1.27 1.62) rotate(58)"/>
+    <use href="#palm" transform="rotate(58) scale(1.62)"/>
+    <use href="#palm" transform="rotate(-49) scale(1.7)"/>
+    <use href="#palm" transform="rotate(-121) scale(1.75)"/>
+  </g>
+  <path d="M0 212V86l28 20 5 25 11-12 5 21 22-1 9 29 9-9 13 8 17 45"/>
+  <path d="M600 212V140l-30 16-16 36-25-13-15 20-13-8-35 21"/>
+</svg>

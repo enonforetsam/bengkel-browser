@@ -1,0 +1,16 @@
+{
+  "name": "bengkel-browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first canvas, task board and timeline for your browser.",
+  "license": "MIT",
+  "homepage": "https://bengkel.io/app/",
+  "repository": "github:enonforetsam/bengkel-browser",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node app/build.js && node app/serve.js",
+    "build": "node app/build.js",
+    "test": "node --test app/test/browser-brain.test.js",
+    "test:browser": "node app/build.js && node app/test/run-browser.js"
+  }
+}

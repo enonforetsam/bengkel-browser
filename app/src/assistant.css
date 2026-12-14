@@ -1,0 +1,43 @@
+/* Assistant uses the same native dialog, controls and theme as Settings. */
+.as-dialog { max-width:min(36rem,calc(100vw - var(--space-6))); overscroll-behavior:contain; overflow-wrap:anywhere }
+.as-dialog h2, .as-dialog label, .as-buttons { display:flex; align-items:center; gap:var(--space-2) }
+.as-dialog h2 svg { color:var(--accent) }
+.as-dialog svg { flex:none; width:1.15em; height:1.15em }
+.as-dialog .bk-iconbtn svg { width:var(--space-5); height:var(--space-5) }
+.as-body, .as-dialog fieldset, .as-reply { display:grid; gap:var(--space-3); grid-template-columns:minmax(0,1fr) }
+.as-body { padding:var(--space-3) var(--space-5) var(--space-5) }
+.as-dialog fieldset { min-width:0; border:none; padding:0; margin:0 }
+.as-dialog [hidden], .as-reply:empty, .as-status:empty { display:none }
+.as-dialog summary { min-height:var(--target); padding:var(--space-3) 0; cursor:pointer; font-weight:600 }
+.as-dialog summary::marker { color:var(--accent) }
+.as-picker { border-bottom:1px solid var(--border) }
+.as-choices, .as-preview pre { overflow:auto; max-height:min(12rem,30dvh); overscroll-behavior:contain }
+.as-dialog label { min-height:var(--target); padding:var(--space-2); border-radius:var(--radius-md); cursor:pointer; font-weight:400 }
+.as-dialog label:hover { background:var(--surface-hover) }
+.as-dialog input[type=checkbox] { margin:0; width:var(--space-4); height:var(--space-4); accent-color:var(--accent-fill); flex:none }
+.as-modes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-2) }
+.as-modes .bk-btn { white-space:normal; padding:var(--space-1); line-height:var(--leading-snug) }
+.as-modes .bk-btn[aria-pressed=true] { color:var(--accent); background:var(--accent-tint); border-color:var(--accent) }
+.as-dialog textarea { display:block; width:100%; resize:vertical; padding:var(--space-3); background:var(--surface-2); color:var(--fg); border:1px solid var(--control-border); border-radius:var(--radius-md); font:var(--text-base)/var(--leading-body) var(--font-ui) }
+.as-dialog textarea[readonly], .as-preview pre { background:var(--bg); border-color:var(--border-strong) }
+.as-dialog textarea::placeholder { opacity:1; color:var(--fg-muted) }
+.as-preview, .as-notice, .as-status, .as-reply { font-size:var(--text-sm); line-height:var(--leading-body) }
+.as-preview, .as-notice { color:var(--fg-muted) }
+.as-preview summary { padding-bottom:var(--space-2) }
+.as-preview pre, .as-text { white-space:pre-wrap }
+.as-preview pre { font:inherit; margin:0; padding:var(--space-3); border-radius:var(--radius-md) }
+.as-status, .as-proposal span { color:var(--accent) }
+.as-buttons { flex-wrap:wrap; justify-content:flex-end }
+.as-buttons .bk-btn:first-child:not(:only-child) { margin-right:auto }
+.as-buttons .is-ghost { padding:0 var(--space-2) }
+.as-reply { padding-top:var(--space-4); border-top:1px solid var(--border-strong); scroll-margin-top:var(--space-9) }
+.as-reply h3 { font-size:var(--text-md) }
+.as-reply label { align-items:flex-start; background:var(--surface-2); padding:var(--space-3) }
+.as-reply input[type=checkbox] { margin-top:var(--space-1) }
+.as-proposal span { display:block; font-weight:600; font-size:var(--text-xs) }
+.as-proposal .as-text { color:var(--fg-muted); margin-top:var(--space-1) }
+@media (max-width:520px) {
+  .as-modes { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .as-body { padding:var(--space-2) var(--space-3) var(--space-4) }
+  .as-dialog textarea { font-size:var(--text-md) }
+}

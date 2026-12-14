@@ -1,0 +1,114 @@
+/* The views and the quick-start prompt share the existing app tokens. */
+.ex-tabs,.ex-entry,.ex-jump,.ex-top,.ex-facts,.ex-facts span,.ex-line,.ex-name,.ex-link,.ex-free{display:flex;align-items:center}
+.ex-tabs{gap:2px;padding:3px;background:var(--bg);border:1px solid var(--border);border-radius:6px}
+.ex-tabs .ws-btn{font-size:12px;min-height:34px;padding:6px 9px;color:var(--fg-muted);gap:5px}
+.ex-tabs .ws-btn[aria-pressed=true]{background:var(--surface-2);box-shadow:var(--shadow-sm);color:var(--fg);font-weight:650}
+.ex-tabs .ws-btn[aria-pressed=true] svg{color:var(--accent)}
+.ex-tabs .ex-play{min-width:31px}
+.ws-top>.ws-project{max-width:16vw}
+.ws-top>.ws-tool{min-width:33px}
+.ws-top>.ex-share{border-color:var(--border-strong)}
+.ws-top>.ws-saved{font-size:11px}
+.ex-intro{text-align:center;margin:18px auto 20px;max-width:810px}
+.ex-intro h1{font:700 clamp(26px,3vw,39px)/1.12 var(--font-display);letter-spacing:-.04em;margin-bottom:19px;text-wrap:balance}
+.ex-entry{padding:8px 9px 8px 18px;gap:14px;max-width:740px;margin:0 auto;border-radius:7px;border:1px solid var(--control-border);background:var(--surface);box-shadow:var(--shadow-sm)}
+.ex-entry:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.ex-entry>svg{display:none}
+.ex-entry .ws-btn{flex:none;min-height:43px;border-radius:6px}
+.ex-one{appearance:none;background:none;border:0;color:var(--fg);flex:1;min-width:0;resize:none;font:450 16px/1.4 var(--font-ui);padding:9px 0;max-height:140px}
+.ex-one:focus-visible{outline:none}
+.ex-one::placeholder{color:var(--fg-muted);opacity:.95}
+.ex-jump{font-size:13px;gap:6px;justify-content:center;font-weight:480;color:var(--fg-muted);margin-top:7px}
+.ex-jump .ws-start{font-weight:640;padding-inline:5px;margin-right:0}
+.ex-jump .ws-tool{min-height:32px;min-width:32px}
+.ex-link{gap:8px;align-items:end}.ex-link .ws-label{flex:1}
+.ex-link a{text-decoration:none;min-height:42px}
+.ex-edit-tools{flex-wrap:wrap}
+.ex-file .ws-btn:first-child{justify-content:start;min-width:0;text-align:left;overflow-wrap:anywhere}
+.ex-facts{font:500 12px/1.5 var(--font-ui);gap:4px 13px;flex-wrap:wrap;color:var(--fg-muted);min-width:0}
+.ex-facts span{gap:5px;min-width:0;overflow-wrap:anywhere}
+.ex-facts .late{color:var(--crit)}
+.ex-facts svg.bk-ic{width:14px;height:14px}
+.ws-task .ex-facts{margin-block:2px}
+.ws-selection{max-width:calc(100vw - 15px)}
+.ex-context{appearance:auto;min-width:58px;max-width:130px;min-height:38px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-2);color:var(--fg);font:500 13px var(--font-ui);padding-inline:7px;cursor:pointer}
+.ex-drop:after{content:"Drop to add to Ideas";position:fixed;inset:72px 15px 15px;background:color-mix(in srgb,var(--surface) 90%,transparent);border:2px dashed var(--accent);border-radius:16px;display:grid;place-items:center;z-index:7;pointer-events:none;font:700 22px var(--font-display)}
+.ex-alt{max-width:880px;margin:32px auto}
+.ex-top{justify-content:space-between;gap:10px;margin-bottom:26px}
+.ex-top h1{font:700 34px var(--font-display);letter-spacing:-.03em;margin-bottom:5px}
+.ex-top button{background:var(--surface);flex:none}
+.ex-free{gap:12px;color:var(--fg-muted);font-size:14px;line-height:1.5;padding:20px;border-radius:14px;background:var(--surface);border:1px dashed var(--border-strong)}
+.ex-free svg{color:var(--ok)}
+.ex-rows{background:var(--surface);border-radius:7px;border:1px solid var(--border-strong);padding:0 12px;margin:0 0 18px}
+.ex-rows h2{font-size:14px;display:flex;align-items:center;gap:10px;padding:17px 10px}
+.ex-line{border-top:1px solid var(--border);gap:4px;padding:4px 0}
+.ex-name{min-width:0;text-align:left;gap:10px;flex:1;background:none;border:0;border-radius:8px;cursor:pointer;min-height:48px;font:570 15px/1.45 var(--font-ui);padding:8px;color:var(--fg)}
+.ex-name>span{flex:1;overflow-wrap:anywhere}
+.ex-name:hover{background:var(--surface-hover)}
+.ex-name small{font:500 12px var(--font-ui);color:var(--fg-muted);min-width:55px;text-align:right}
+.ex-done .ws-tool{color:var(--ok)}
+.ex-done .ex-name>span{text-decoration:line-through;color:var(--fg-muted)}
+.ex-present{width:calc(100vw - 30px);height:calc(100dvh - 34px)}
+.ex-present .ws-body{flex:1;background:var(--bg)}
+.ex-present .ws-caption{margin:0 auto 0 6px}
+.ex-slide{max-width:min(960px,90vw);width:100%;margin:auto;overflow-wrap:anywhere;padding:30px 0;white-space:pre-wrap;font:450 clamp(17px,2.1vw,26px)/1.5 var(--font-ui)}
+.ex-slide img{display:block;max-width:100%;max-height:40vh;margin:26px auto;border-radius:14px}
+.ex-slide .ex-eyebrow{font-size:16px;color:var(--accent);font-weight:600}
+.ex-slide h1{font:700 clamp(30px,5.6vw,76px)/1.07 var(--font-display);letter-spacing:-.045em}
+.ex-step{padding-block:4px}
+.ws-editor .ws-body{gap:11px}
+.ws-editor input[type=date]{min-width:0;text-align:left;appearance:none}
+@media(max-width:1380px){.ws-top .ws-saved,.ws-top .ws-find{display:none}.ws-top>.ws-project{max-width:14vw}}
+@media(max-width:1190px){.ws-top .ws-notes-btn,.ws-top .ws-divider,.ws-brand span{display:none}.ws-top{gap:3px;padding-inline:10px}}
+@media(max-width:1000px){
+ .ws-top{flex-wrap:wrap;gap:4px;padding:7px 12px 8px}
+ .ws-top .ex-space{display:none}
+ .ws-top>.ws-project{max-width:32vw}
+ .ex-tabs{order:10;flex:1 0 100%;justify-content:center;background:none;border:0;padding:0}
+ .ex-tabs .ws-btn{min-height:36px}
+ .ex-tabs .ws-btn[aria-pressed=true]{background:var(--accent-tint);box-shadow:none}
+ .ws-top .ws-notes-btn{display:flex}
+ .ws-task{scroll-margin-top:125px}
+ .ws-ideas article{scroll-margin-top:120px}
+}
+@media(max-width:700px){
+ .ws-top .ws-notes-btn,.ws-top .ws-ai{display:none}
+ .ws-top{gap:2px;padding:4px 9px 5px}
+ .ws-top>.ws-project{max-width:none}
+ .ws-top>.ex-share,.ws-top>.ws-undo{font-size:0;gap:0;min-width:32px;padding:6px;border:0}
+ .ws-top>.ex-share svg{width:17px;height:17px}
+ .ws-top:has(.ws-start[hidden]) .ws-undo,.ws-top>.ws-undo{display:inline-flex}
+ .ws-top .ws-undo:disabled{display:none}
+ .ex-tabs{gap:0;justify-content:space-around}
+ .ex-tabs .ws-btn{font-size:12px;min-height:44px;padding:6px;gap:5px}
+ .ex-intro{margin:14px 0 10px}
+ .ex-intro h1{font-size:25px;margin-bottom:13px}
+ .ex-entry{padding:6px 7px 6px 12px;gap:8px}
+ .ex-entry button.ws-btn{font-size:0;gap:0;min-width:44px;padding:7px}
+ .ex-entry .ws-btn svg{width:20px;height:20px}
+ .ex-jump{margin-top:2px;font-size:12px}
+ .ex-jump .ws-start{font-size:12px}
+ .ex-one{font-size:16px}
+ .ex-alt{margin:16px auto}
+ .ex-top h1{font-size:26px}
+ .ex-rows{padding:0 7px}
+ .ex-name{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;min-width:0}
+ .ex-name small{grid-column:2;grid-row:1}
+ .ex-name .ex-facts{grid-column:1 / -1}
+ .ws-selection{padding:6px 6px 6px 10px;gap:4px;font-size:12px}
+ .ws-selection .ws-btn.main{padding-inline:8px}
+ .ex-context{max-width:95px}
+}
+@media(max-width:480px){
+ .ex-tabs .ws-btn:not(.ex-play) svg{display:none}
+ .ws-top .ws-undo{display:none}
+ .ws-top:has(.ws-undo:enabled) .ex-upload{display:none}
+ .ws-top:has(.ws-undo:enabled) .ws-undo{display:inline-flex}
+ .ws-editor .ws-body .ex-edit-tools .ws-btn{font-size:12px;padding-inline:5px}
+}
+@media(max-width:365px){
+ .ws-top .ex-upload,.ws-top:has(.ws-undo:enabled) .ws-undo{display:none}
+ .ex-tabs .ws-btn{font-size:12px;padding:5px}
+ .ws-selection .ws-btn.main svg{display:none}
+ .ex-intro h1{font-size:22px}
+}

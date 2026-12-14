@@ -1,0 +1,64 @@
+/* Markdown editor and the linked-project map. */
+.ws-modal.ws-notes, .ws-modal.ws-map {
+  width:min(56rem,calc(100vw - var(--space-6)));
+  max-width:calc(100vw - var(--space-6));
+  max-height:calc(100dvh - var(--space-6));
+  overflow-wrap:anywhere;
+}
+.ws-notes [hidden], .ws-map [hidden] { display:none }
+.nt-layout, .nt-world {
+  display:grid;
+  grid-template-columns:minmax(9rem, 24%) minmax(0,1fr);
+  gap:var(--space-4);
+}
+.nt-main, .nt-list, .nt-rail, .nt-info, .nt-directory section { display:flex; flex-direction:column; min-width:0; gap:var(--space-2) }
+.nt-list, .nt-info, .nt-directory { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
+.nt-list { max-height:44dvh }
+.nt-link.ws-btn, .nt-item.ws-btn, .nt-project.ws-btn {
+  text-align:left;
+  justify-content:flex-start;
+  padding-inline:var(--space-2);
+  white-space:normal;
+  min-height:var(--target);
+  flex-shrink:0;
+  font-size:var(--text-sm);
+}
+.nt-link.ws-btn { color:var(--accent) }
+.nt-item.ws-btn[aria-current=page] { background:var(--accent-tint); color:var(--accent) }
+.nt-file { padding:var(--space-1) 0; font-size:var(--text-sm); font-weight:600 }
+.ws-notes .ws-input.nt-editor {
+  min-height:12rem;
+  height:min(44dvh,24rem);
+  width:100%;
+  resize:vertical;
+  font:var(--text-base)/var(--leading-body) var(--font-mono);
+}
+.nt-links { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1); max-height:16dvh; overflow:auto }
+.nt-status { margin-right:auto; text-align:center }
+.ws-map .ws-actions, .ws-notes .ws-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-2) }
+.nt-world { grid-template-columns:minmax(0, 1fr) minmax(12rem, 30%); height:clamp(18rem,60dvh,35rem) }
+.nt-world .bk-map-stage { background-color:var(--bg) }
+.nt-info { padding:var(--space-3) 0; align-items:flex-start; gap:var(--space-2); line-height:var(--leading-body) }
+.nt-info h3 { font-size:var(--text-md) }
+.nt-info p { margin:0 }
+.nt-info strong { font-size:var(--text-sm); margin-top:var(--space-2) }
+.nt-info .nt-link { text-align:left }
+.nt-info .nt-excerpt { white-space:pre-wrap; color:var(--fg-muted); font-size:var(--text-sm) }
+.nt-directory { display:grid; gap:var(--space-5); grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr)); height:clamp(18rem,60dvh,35rem) }
+.nt-directory section { gap:0 }
+.nt-directory .nt-project { color:var(--accent); font-weight:600; font-size:var(--text-md) }
+.nt-zoom { display:flex; align-items:center; gap:var(--space-1) }
+@media (max-width:660px) {
+  .nt-layout, .nt-world { grid-template-columns:minmax(0,1fr); gap:var(--space-3) }
+  .nt-list, .nt-rail { flex-direction:row; gap:var(--space-1) }
+  .nt-list { flex-wrap:wrap; max-height:calc(2 * var(--target) + var(--space-1)) }
+  .nt-list .nt-item { max-width:100%; padding-inline:var(--space-2) }
+  .nt-list .nt-item svg { display:none }
+  .nt-rail > .ws-btn { flex:none; align-self:flex-start }
+  .nt-links > .ws-hint:first-child:not(:only-child) { display:none }
+  .ws-notes .ws-input.nt-editor { height:min(35dvh,18rem); font-size:var(--text-md) }
+  .nt-status { flex:1 0 100%; order:1 }
+  .nt-status:empty { display:none }
+  .nt-world { grid-template-rows:minmax(12rem,38dvh) minmax(6rem,1fr); height:64dvh }
+  .nt-info { padding:0 var(--space-1); gap:var(--space-1) }
+}
