@@ -217,6 +217,9 @@ window.BKResearch = (() => {
     const url = window.BKExtras.link(card.url);
     return text.filter(Boolean).map(s => /[.!?]$/.test(s) ? s : s + '.').concat(url ? [url.href] : []).join(' ');
   }
+  function passageDetail(card,{text,page,ocr}) {
+    return '“' + text + '”\n\n' + citation(card) + (page ? ' · p. ' + page : '') + (ocr ? ' · OCR transcription' : '');
+  }
   function download(text) {
     const a = document.createElement('a');
     const src = URL.createObjectURL(new Blob([text + '\n'], {type:'text/plain;charset=utf-8'}));
@@ -310,6 +313,20 @@ window.BKResearch = (() => {
       update();
       m.footer.append(count,bib);
     }
+    async function updateCitation(id,values) {
+      const old = byId(id);
+      if (!old) throw Error('Source unavailable.');
+      const event = {at:new Date().toISOString(),text:'Edited citation.'};
+      const source = {...old,...values,events:[...(Array.isArray(old.events) ? old.events : []),event]};
+      // Update generated notes in the same undo step. Leave edited passages exactly as written.
+      const cards = api.cards.map(c => {
+        if (c.id === id) return source;
+        if (c.quote?.sourceId !== id || c.detail !== passageDetail(old,c.quote)) return c;
+        return {...c,detail:passageDetail(source,c.quote)};
+      });
+      await api.commit({cards,canvas:api.canvas});
+      return source;
+    }
     function edit(card) {
       const signal = reset(card ? 'Edit citation' : 'Add reference');
       const ref = card?.reference;
@@ -336,7 +353,7 @@ window.BKResearch = (() => {
         if (values.url && !X.link(values.url)) { url.focus(); throw Error('Enter a valid http or https address.'); }
         save.disabled = true;
         try {
-          const source = card ? await api.patch(card.id, values) : (await api.addCards([{...values,status:'idea'}]))[0];
+          const source = card ? await updateCitation(card.id,values) : (await api.addCards([{...values,status:'idea'}]))[0];
           if (!signal.aborted) reader(source);
         } catch(e) { showError(signal,e); }
         finally { save.disabled = false; }
@@ -400,8 +417,54 @@ window.BKResearch = (() => {
         }
         save.disabled = saving || !(file ? passage : entry.value.trim());
       }
-      function updateHistory() {
+      const canLink = (c,item) => c?.required === true && !c.checkedAt && c.status !== 'idea' &&
+        c.id !== item.id && c.id !== card.id && c.evidenceId !== item.id;
+      function evidencePicker(item, targets) {
+        const box = h('div','rs-evidence');
+        const open = button('Use as evidence','link-2',() => {
+          const choice = h('select','ws-input');
+          choice.add(new Option('Choose a requirement',''));
+          for (const c of targets) choice.add(new Option(c.title,c.id));
+          const warning = h('small');
+          warning.setAttribute('role','status');
+          const cancel = button('Cancel',null,() => { box.replaceChildren(open); open.focus(); });
+          const link = main('Link',null,async () => {
+            const target = targets.find(c => c.id === choice.value);
+            const current = byId(choice.value);
+            if (!target || !canLink(current,item) || current.evidenceId !== target.evidenceId ||
+                byId(item.id)?.quote?.sourceId !== card.id) {
+              updateHistory();
+              feedback.textContent = 'Requirements changed. Choose a requirement again.';
+              return;
+            }
+            choice.disabled = link.disabled = cancel.disabled = true;
+            m.error.textContent = '';
+            try {
+              await api.patch(target.id,{evidenceId:item.id});
+              if (signal.aborted) return;
+              feedback.textContent = 'Linked to “' + target.title + '”. Review it in Final checks.';
+              updateHistory(item.id);
+            } catch (e) {
+              choice.disabled = link.disabled = cancel.disabled = false;
+              showError(signal,e);
+            }
+          });
+          link.disabled = true;
+          choice.onchange = () => {
+            const previous = targets.find(c => c.id === choice.value)?.evidenceId;
+            warning.textContent = previous ? 'Replace the link to ' + (byId(previous)?.title || 'another card') + '?' : '';
+            link.textContent = previous ? 'Replace link' : 'Link';
+            link.disabled = !choice.value;
+          };
+          box.replaceChildren(field('Required task',choice),warning,row(link,cancel));
+          choice.focus();
+        });
+        box.append(open);
+        return box;
+      }
+      function updateHistory(focusId) {
         const list = quotes(card);
+        const required = api.cards.filter(c => c.required === true);
         history.replaceChildren();
         if (!list.length) return;
         history.append(h('h3',null,'Saved passages · ',list.length));
@@ -411,7 +474,13 @@ window.BKResearch = (() => {
           if (pdf && q.page) actions.append(button('Page ' + q.page,null,() => show(q.page)));
           if (item.tag) actions.append(h('small',null,item.tag));
           actions.append(tool('Find passage card','pin',() => visit(item)));
-          history.append(h('div','rs-clipping',actions,h('p',null,q.text)));
+          const clip = h('div','rs-clipping',actions,h('p',null,q.text));
+          const linked = required.filter(c => c.evidenceId === item.id);
+          if (linked.length) clip.append(h('small','rs-linked','Evidence for ',linked.map(c => c.title).join(' · ')));
+          const targets = required.filter(c => canLink(c,item));
+          if (targets.length) clip.append(evidencePicker(item,targets));
+          history.append(clip);
+          if (item.id === focusId) { clip.tabIndex = -1; clip.focus(); }
         }
       }
       async function addQuote() {
@@ -429,7 +498,7 @@ window.BKResearch = (() => {
         const id = crypto.randomUUID();
         const summary = text.replace(/\s+/g,' ');
         const title = '“' + (summary.length > 102 ? summary.slice(0,101) + '…' : summary) + '”';
-        const detail = '“' + text + '”\n\n' + citation(card) + (n ? ' · p. ' + n : '') + (scanned ? ' · OCR transcription' : '');
+        const detail = passageDetail(card,quote);
         saving = true; refresh(); m.error.textContent = '';
         try {
           const [created] = await api.addCards([{id,title,detail,quote,status:'idea',color:'butter',tag:tag.value.trim()}],

@@ -39,6 +39,7 @@ async function check(browser,width){
   const project=title=>page.locator('.ws-project-name').getByText(title,{exact:true}).waitFor();
   const menu=async name=>{await click('More options');await click(name,modal)};
   const save=async()=>{await click('Save',modal);await modal.waitFor({state:'hidden'})};
+  const backToChecks=async()=>{await click('Save',modal);await page.locator('.fn-review[open]').waitFor()};
   const review=async()=>{await tools.locator('button').first().click();await page.locator('.fn-review[open]').waitFor()};
   const shot=async step=>{
     const fit=await page.evaluate(()=>{
@@ -101,8 +102,15 @@ async function check(browser,width){
     assert.equal(await action.innerText(),'Sketch flow');
     await expectText(page.locator('.fn-focus'),/Unblocks Publish proposal/);
     await shot('today');
+    assert.doesNotMatch(await page.locator('.fn-focus').innerText(),/\b(?:undefined|null)\b/);
+    await click('Handoff',page.locator('.fn-focus'));
+    assert.equal(await modal.locator('.st-list input:checked').count(),1);
+    await expectText(modal.locator('.st-list label:has(input:checked)'),/Sketch flow/);
+    assert(await button('Review draft',modal).isEnabled());
+    await click('Close',modal);
     await click('Open card');
     if(!await modal.locator('.fn-fields').evaluate(el=>el.open))await modal.locator('.fn-fields>summary').click();
+    assert(await label('Next time').isVisible());
     await label('Next time').fill('Bring sketches');
     await modal.locator('.fn-deps>summary').click();
     await label('Publish proposal').check();
@@ -111,6 +119,9 @@ async function check(browser,width){
     assert.deepEqual(find(await read(id),'Sketch flow').dependsOn,[]);
     await label('Publish proposal').uncheck();
     await save();
+    await page.reload();
+    await page.locator('.fn-focus').waitFor();
+    assert.equal((await page.locator('.ex-alt').innerText()).split('Bring sketches').length,2);
     await click('Resume');
     assert.equal(await label('Title').inputValue(),'Sketch flow');
     await label('Due date').fill('2030-04-30');
@@ -126,6 +137,9 @@ async function check(browser,width){
     await expectText(page.locator('.fn-load'),/90 min planned/);
     assert.equal(await page.locator('.fn-load button').count(),1);
     await shot('timeline');
+    await page.reload();
+    await capacity.waitFor();
+    assert.equal(await capacity.inputValue(),'60');
     const [calendar]=await Promise.all([page.waitForEvent('download'),click('Export calendar (.ics)')]);
     const ics=fs.readFileSync(await calendar.path(),'utf8');
     assert.match(ics,/^BEGIN:VCALENDAR\r\n/);
@@ -147,15 +161,20 @@ async function check(browser,width){
     assert(await button('Mark checked',modal).isDisabled());
     assert(await button('Mark submitted',modal).isDisabled());
     await expectText(modal,/Add evidence/);
+    await label('Reviewed by').fill('HK');
+    await click('Add evidence',modal);
+    assert(await label('Evidence').evaluate(el=>el===document.activeElement));
+    await click('Cancel',modal);
+    await page.locator('.fn-review[open]').waitFor();
+    assert.equal(await label('Reviewed by').inputValue(),'HK');
     await click('Open card',modal);
     await modal.getByLabel('Stage').selectOption('built');
     await click('Checklist item',modal);
     await label('Checklist item').fill('Verify links');
     assert(await modal.locator('.fn-fields').evaluate(el=>el.open),'review opens evidence fields');
     await modal.getByLabel('Evidence card').selectOption({label:'Test icons'});
-    await save();
-    await click('Board');
-    await review();
+    await backToChecks();
+    assert.equal(await label('Reviewed by').inputValue(),'HK');
     await expectText(modal,/Waiting for Sketch flow/);
     await expectText(modal,/checklist items left/);
     assert(await button('Mark checked',modal).isDisabled());
@@ -168,8 +187,7 @@ async function check(browser,width){
     assert(await button('Mark checked',modal).isDisabled());
     await click('Open card',modal);
     await label('Complete item').check();
-    await save();
-    await review();
+    await backToChecks();
     await click('Mark checked',modal);
     await expectText(modal,/Enter who reviewed/);
     await label('Reviewed by').fill('HK');
@@ -204,7 +222,8 @@ async function check(browser,width){
     await review();
     await click('Inspect Test icons',modal);
     await label('Title').fill('Replacement proof');
-    await save();
+    await backToChecks();
+    await click('Close',modal);
     saved=await read(id);
     assert(!saved.canvas.submittedAt && !proposal(saved).checkedAt && !proposal(saved).checkedBy);
     assert(proposal(await read(copyId)).checkedAt,'import is independent');

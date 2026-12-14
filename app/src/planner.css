@@ -77,6 +77,16 @@
   .pl-examples .ws-hint { flex-basis:100% }
   .pl-summary { margin-inline:0 }
 }
+@media(min-width:380px) and (max-width:550px) {
+  .pl-schedule .pl-meta { grid-template-columns:1.1fr 1fr .8fr;gap:var(--space-1) }
+  .pl-schedule .pl-meta label:last-child { grid-column:auto }
+  .pl-schedule .ws-input { font-size:14px;min-width:0 }
+}
+@media(max-width:550px) {
+  .ws-planner .ws-body { gap:var(--space-2) }
+  .pl-brief { padding-bottom:0 }
+  .pl-attention { padding:var(--space-2) }
+}
 @media(max-width:370px) {
   .pl-upload { flex-direction:column; align-items:start }
   .pl-meta { grid-template-columns:minmax(0,1fr) }

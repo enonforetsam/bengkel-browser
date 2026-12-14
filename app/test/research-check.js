@@ -110,9 +110,25 @@ async function test(browser) {
     return clip.quote.page === 2 && clip.quote.text === 'prototype' && clip.detail.includes('p. 2') &&
       canvas.links.some(l => l.from === source.id && l.to === clip.id);
   }), 'PDF passage linked to its original');
+  const evidence = () => page.evaluate(() => {
+    const {cards} = BKWorkspace.read(BengkelBrowser.benches()[0].id);
+    const task = cards.find(c => c.title === 'Print the counter menu');
+    return [cards.find(c => c.id === task.evidenceId)?.quote?.text,task.status,!!task.checkedAt];
+  });
+  const choice = dialog.getByRole('combobox',{name:'Required task'});
+  await click('Use as evidence');
+  assert(await dialog.getByRole('button',{name:'Link',exact:true}).isDisabled());
+  assert.deepEqual((await choice.locator('option').allTextContents()).slice(1).sort(),
+    ['Confirm the bookshop spot','Draw the window sign','Print the counter menu']);
+  await choice.selectOption({label:'Print the counter menu'});
+  await fit();
+  await click('Link');
+  await dialog.getByText('Evidence for Print the counter menu',{exact:true}).waitFor();
+  assert.deepEqual(await evidence(),['prototype','upcoming',false]);
   await page.reload();
   await library();
   await dialog.locator('.rs-source').filter({hasText:'Workshop notes'}).click();
+  await dialog.getByText('Evidence for Print the counter menu',{exact:true}).waitFor();
   await click('Page 2');
   await page.waitForFunction(() => CSS.highlights.get('bengkel-quote')?.size === 1);
   assert.deepEqual(await highlighted(),['prototype']);
@@ -130,8 +146,21 @@ async function test(browser) {
   await dialog.getByLabel('Passage',{exact:true}).fill('Start with questions.');
   await click('Save passage');
   await dialog.locator('.rs-clipping').first().waitFor();
+  await page.setViewportSize({width:390,height:800});
+  await click('Use as evidence');
+  await choice.selectOption({label:'Print the counter menu'});
+  await dialog.getByText(/Replace the link to .*prototype/).waitFor();
+  await fit();
+  await click('Cancel');
+  assert.deepEqual(await evidence(),['prototype','upcoming',false]);
+  await click('Use as evidence');
+  await choice.selectOption({label:'Print the counter menu'});
+  await click('Replace link');
+  await dialog.getByText('Evidence for Print the counter menu',{exact:true}).waitFor();
+  assert.deepEqual(await evidence(),['Start with questions.','upcoming',false]);
+  console.log('Desktop passage linking, reload, mobile cancellation and explicit replacement passed.');
   await click('Library');
-  await page.setViewportSize({width:390,height:800}); await fit();
+  await fit();
   await dialog.getByLabel('Include Oral history in bibliography').check();
   await click('Bibliography');
   assert.equal(await dialog.locator('textarea').inputValue(),'Tan, S. (2026). Oral history. https://example.org/research');
@@ -147,6 +176,58 @@ async function test(browser) {
   await dialog.locator('.rs-layer span').first().waitFor(); await fit();
   await click('Close');
   console.log('Reading, highlights after reload, manual citations and selected bibliography passed.');
+
+  await page.setViewportSize({width:1280,height:870});
+  const review = () => page.locator('.fn-tools button').first().click();
+  const checks = page.locator('dialog.fn-review[open]');
+  const submitted = () => page.evaluate(() => {
+    const {cards,canvas} = BKWorkspace.read(BengkelBrowser.benches()[0].id);
+    const task = cards.find(c => c.title === 'Print the counter menu');
+    return [!!canvas.submittedAt,!!task.checkedAt,!!task.checkedBy];
+  });
+  const sign = async () => {
+    await checks.getByLabel('Reviewed by').fill('ES');
+    await click('Mark checked');
+    await checks.getByText('1 of 1 reviewed').waitFor();
+    await click('Mark submitted');
+    await checks.getByText(/Recorded locally/).waitFor();
+    await click('Close');
+    assert.deepEqual(await submitted(),[true,true,true]);
+  };
+  await review();
+  await click('Unpin Draw the window sign');
+  await checks.getByText('0 of 2 reviewed').waitFor();
+  await click('Unpin Confirm the bookshop spot');
+  await checks.getByText('0 of 1 reviewed').waitFor();
+  await click('Open card');
+  await page.locator('dialog.ws-editor').getByLabel('Stage').selectOption('built');
+  await click('Save');
+  await sign();
+  await library();
+  await click('Edit citation for Oral history');
+  await dialog.getByLabel('Year',{exact:true}).fill('2025');
+  await click('Save reference');
+  await dialog.locator('.rs-clipping').waitFor();
+  await click('Close');
+  assert.deepEqual(await submitted(),[false,false,false]);
+  await review();
+  await checks.getByRole('button',{name:/Inspect .*Start with questions/}).click();
+  assert.equal(await page.locator('dialog.ws-editor').getByLabel('Notes',{exact:true}).inputValue(),
+    '“Start with questions.”\n\nTan, S. (2025). Oral history. https://example.org/research');
+  await click('Cancel');
+  await sign();
+  await click('Oral history');
+  await click('Remove');
+  await click('Remove anyway');
+  await page.locator('dialog.ws-editor').waitFor({state:'hidden'});
+  await page.reload();
+  await review();
+  await checks.getByText(/This passage lost its source/).waitFor();
+  assert.deepEqual(await submitted(),[false,false,false]);
+  assert(await checks.getByRole('button',{name:'Mark checked'}).isDisabled());
+  assert(await checks.getByRole('button',{name:'Mark submitted'}).isDisabled());
+  await click('Close');
+  console.log('Edited and missing sources reset review and local submission.');
   assert.deepEqual(issues, []);
   await page.close();
 }

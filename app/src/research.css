@@ -28,6 +28,10 @@
 .rs-clipping{border-top:1px solid var(--border);padding:4px 0 14px}
 .rs-clipping p{font-size:13px;max-height:9em;overflow:auto}
 .rs-clipping .ws-tool{margin-left:auto}
+.rs-evidence{display:grid;gap:6px;margin-top:6px;grid-template-columns:minmax(0,1fr)}
+.rs-evidence>.ws-btn{justify-self:start;color:var(--accent)}
+.rs-evidence small:empty{display:none}
+.rs-clipping .rs-linked{display:block;margin-top:6px;color:var(--accent)}
 .rs-sheet{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:var(--bg)}
 .rs-toolbar{padding:4px 10px;justify-content:space-between;border-bottom:1px solid var(--border);color:var(--fg-muted);font-size:13px}
 .rs-toolbar:empty{display:none}

@@ -8,7 +8,13 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const dist = path.resolve(__dirname, '../dist');
 const window = { BKSecrets: require('../../src/core/secrets') };
 require('node:vm').runInNewContext(fs.readFileSync(path.resolve(__dirname,'../src/planner.js'),'utf8'),{window});
-const { localPlan: plan, examples } = window.BKPlanner;
+const { localPlan: plan, examples, reviewHint } = window.BKPlanner;
+assert.match(reviewHint('Collect five academic sources','4 of 5 sources'),/Check the count/);
+assert.match(reviewHint('Test signup with three users','Only one test'),/Check the count/);
+assert.match(reviewHint('Record the demo · two-minute','Runtime 2:17'),/Check the runtime/);
+assert.equal(reviewHint('Record the demo · 90 seconds','1:30'),'');
+assert.equal(reviewHint('Test signup with three users','Finished on 2028-02-03'),'');
+assert.equal(reviewHint('Cite four sources','5 sources'), '');
 
 const essay = plan(examples.Assignment);
 assert.equal(essay.kind, 'assignment');
@@ -68,6 +74,45 @@ assert(!owners.cards[2].assignee && owners.cards[2].issue);
 assert(owners.cards.every(c=>c.due && c.due===owners.cards[0].due));
 assert.throws(()=>plan('- item\n'.repeat(101)),/100 items/);
 
+
+// Realistic pairs keep the same structure with different counts and wording.
+const required = (p,tag)=>p.cards.find(c=>c.required && c.tag===tag);
+for(const [paper,count,when] of [['essay about safer streets','five','2027-01-08 at 5 pm'],['report about student transport','four','2027-01-07 at 4 pm']]){
+  const draft=plan('Write a 1,500-word '+paper+' with '+count+' academic sources by '+when+'. Bring one citation to the review.');
+  assert.equal(required(draft,'Research').title,'Collect and cite sources · '+count+' academic sources');
+  assert.equal(required(draft,'Review').title,'Bring one citation to the review');
+  assert.equal(required(draft,'Review').source,'Bring one citation to the review.');
+  assert(draft.cards.at(-1).dependsOn.includes(draft.cards.indexOf(required(draft,'Review'))));
+}
+for(const [product,duration] of [['campus booking','two-minute'],['food rescue','three-minute']]){
+  const draft=plan('Enter a hackathon. Submit a working '+product+' prototype, a '+duration+' demo and a public repo by 2027-01-10 at 5 pm.');
+  assert.equal(required(draft,'Demo').title,'Prepare the '+duration+' demo');
+  assert.match(required(draft,'Code').title,/public repository/);
+  assert(draft.cards.at(-1).dependsOn.includes(draft.cards.indexOf(required(draft,'Demo'))));
+}
+for(const [product,task] of [['booking app','signup with three users'],['tutoring site','booking with two users'],['payment site','checkout with 6 customers']]){
+  const draft=plan('Launch a '+product+' by 2027-01-08. Test '+task+' and publish a pilot page.');
+  assert(required(draft,'Build'));
+  assert.equal(required(draft,'Test').title,'Test '+task);
+  assert.equal(required(draft,'Launch').title,'Publish the pilot page');
+  assert(draft.cards.filter(c=>c.required).every(c=>c.source));
+}
+const variations=plan('Prepare an essay with six sources. Show a citation at the tutorial.');
+assert.equal(required(variations,'Review').title,'Show a citation at the tutorial');
+assert.equal(required(variations,'Research').title,'Collect and cite sources · six sources');
+const bonus=plan('Enter a hackathon. Give a 90-second demonstration. A five-minute video is optional. No public repo required.');
+assert.equal(required(bonus,'Demo').title,'Prepare the 90-second demo');
+assert(!required(bonus,'Code'));
+const optional=plan('Launch a website. Test checkout with two users and optionally publish a pilot page. Do not test login with five customers.');
+assert.equal(required(optional,'Test').title,'Test checkout with two users');
+assert(!required(optional,'Launch'));
+const noReview=plan('Write an essay with three references. Bringing a citation to the review is not required.');
+assert(!required(noReview,'Review'));
+assert.equal(required(noReview,'Research').title,'Collect and cite sources · three references');
+assert(!required(plan('Enter a hackathon. A demo is not mandatory.'),'Demo'));
+assert(!required(plan('Launch a site. Do not test signup with two users.'),'Test'));
+
+
 async function run(browser,width) {
   const page=await browser.newPage({viewport:{width,height:860},timezoneId:'Asia/Kuala_Lumpur'});
   page.setDefaultTimeout(5000);
@@ -113,6 +158,7 @@ async function run(browser,width) {
   await click('Remove card 1');
   await click('Create project');
   const saved=await page.evaluate(()=>window.saved);
+  assert.equal(saved.budget,45);
   assert.equal(saved.cards[0].workDate,'2035-04-11');
   assert.equal(saved.cards[0].due,'2035-04-15');
   assert.equal(saved.cards[0].dueTime,'17:00');

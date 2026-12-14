@@ -63,7 +63,8 @@
 @media(max-width:1000px){
  .ws-top{flex-wrap:wrap;gap:4px;padding:7px 12px 8px}
  .ws-top .ex-space{display:none}
- .ws-top>.ws-project{max-width:32vw}
+ .ws-top>.ws-project{flex:1 1 0;max-width:32vw;overflow:hidden}
+ .ws-top>.ws-project+.ws-saved+.ws-spacer{display:none}
  .ex-tabs{order:10;flex:1 0 100%;justify-content:center;background:none;border:0;padding:0}
  .ex-tabs .ws-btn{min-height:36px}
  .ex-tabs .ws-btn[aria-pressed=true]{background:var(--accent-tint);box-shadow:none}

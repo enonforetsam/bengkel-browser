@@ -9,7 +9,11 @@ window.BKFinish=(()=>{
   const clock=s=>typeof s==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s)?s:'';
   const minutes=c=>Number.isInteger(c.minutes)&&c.minutes>0&&c.minutes<=10080?c.minutes:0;
   const text=(v,len=500)=>typeof v==='string'?v.slice(0,len).trim():'';
-  const evidence=(c,byId)=>text(c.evidence)||byId.has(c.evidenceId)||c.attachment?.data||c.image||link(c.url);
+  function evidence(c,map){
+    const card=map.get(c.evidenceId);
+    const linked=card&&(!card.quote||map.has(card.quote.sourceId));
+    return text(c.evidence)||linked||c.attachment?.data||c.image||link(c.url);
+  }
   const byId=cards=>new Map(cards.map(c=>[c.id,c]));
   const missing=(c,map)=>deps(c).filter(id=>map.get(id)?.status!=='built');
   const checklist=c=>array(c.checklist).filter(item=>!item?.done);
@@ -28,7 +32,8 @@ window.BKFinish=(()=>{
     let invalidate=before.cards.filter(required).length!==next.cards.filter(required).length;
     const cards=next.cards.map(c=>{
       const old=prev.get(c.id);
-      const stale=changed(old,c)||[...deps(c),c.evidenceId].filter(Boolean).some(id=>changed(prev.get(id),map.get(id)));
+      const source=prev.get(c.evidenceId)?.quote?.sourceId;
+      const stale=changed(old,c)||[...deps(c),c.evidenceId,source].filter(Boolean).some(id=>changed(prev.get(id),map.get(id)));
       if(stale&&(required(c)||required(old||{})))invalidate=true;
       if(stale||missing(c,map).length){
         c={...c,checkedBy:'',checkedAt:''};
@@ -47,8 +52,8 @@ window.BKFinish=(()=>{
     const work=h('input','ws-input');work.type='date';work.value=day(c.workDate);
     const time=h('input','ws-input');time.type='time';time.value=clock(c.dueTime);
     const estimate=input(minutes(c)||'','Minutes',5);estimate.type='number';estimate.min=1;estimate.max=10080;
-    const next=input(c.nextStep,'Where should you pick up?',300);
     const proof=input(c.evidence,'Test result, citation or confirmation',500);
+    proof.classList.add('fn-proof');
     const priority=h('select','ws-input'),item=h('select','ws-input');
     for(const [k,v] of [['','Unsorted'],['must','Must'],['should','Should'],['later','Later']])priority.add(new Option(v,k,false,k===c.priority));
     item.add(new Option('Choose a card…',''));
@@ -63,7 +68,7 @@ window.BKFinish=(()=>{
     }
     box.append(h('label','fn-check',pin,'Required for final review'),
       h('div','ws-fields',field('Work date',work),field('Due time · local',time),field('Estimate in minutes',estimate),field('Priority',priority)),
-      field('Next time',next),field('Evidence',proof),field('Evidence card',item),before);
+      field('Evidence',proof),field('Evidence card',item),before);
     if(text(c.source,2000))box.append(h('blockquote','fn-source',c.source));
     m.body.append(box);
     return ()=>{
@@ -78,7 +83,7 @@ window.BKFinish=(()=>{
         seen.add(id);queue.push(...deps(map.get(id)||{}));
       }
       return {dependsOn,required:pin.checked,priority:priority.value,minutes:Number(estimate.value),workDate:work.value,dueTime:time.value,
-        nextStep:next.value.trim(),evidence:proof.value.trim(),evidenceId:item.value};
+        evidence:proof.value.trim(),evidenceId:item.value};
     };
   }
   function actions(a){
@@ -91,10 +96,10 @@ window.BKFinish=(()=>{
       const b=button(label,icon,()=>a.studio(t));b.dataset.studio=t;return b;
     })];
   }
-  function review(a){
+  function review(a,previous={}){
     const {h,button,modal,input,field}=a;
-    const m=modal('Final checks','fn-review');
-    const who=input('','Your name or initials',60);
+    const m=modal('Final checks','fn-review'),projectUrl=location.hash;
+    const who=input(previous.name,'Your name or initials',60);
     function paint(){
       m.error.textContent='';
       const {cards,canvas}=a,map=byId(cards),req=cards.filter(required);
@@ -104,35 +109,51 @@ window.BKFinish=(()=>{
       for(const c of cards.filter(c=>!required(c)))add.add(new Option(c.title,c.id));
       add.setAttribute('aria-label','Add a requirement');
       const pin=button('Pin','plus',async()=>{if(add.value){await a.patch(add.value,{required:true});paint()}},'ws-btn outline');
-      const top=h('div','fn-intro',h('strong','',count+' of '+req.length+' reviewed'),h('p','ws-hint','Pin each deliverable. Finish its tasks, attach evidence and check it yourself against the brief.'));
+      pin.disabled=true;
+      add.onchange=()=>{pin.disabled=!add.value};
+      const top=h('div','fn-intro',h('strong','',count+' of '+req.length+' reviewed'),h('p','ws-hint',req.length?'Move each requirement to Done, finish its checklist and add evidence. Check the work against your brief.':'Choose a task below and pin it as a requirement for this project.'));
       m.body.replaceChildren(top);
       if(add.length>1)m.body.append(h('div','fn-row',add,pin));
       if(req.length)m.body.append(field('Reviewed by',who));
       if(!cards.length)m.body.append(h('p','ws-hint','Create a card on the board to start your review.'));
-      const edit=id=>{
+      const edit=(id,rowId=id,showProof=false)=>{
+        const back={name:who.value,scroll:m.body.scrollTop,rowId};
         m.close();
-        const modal=a.editor(id);
-        const details=modal?.d.querySelector('.fn-fields');
-        if(details)details.open=true;
+        const editor=a.editor(id);
+        if(!editor)return;
+        editor.d.querySelector('.fn-fields').open=true;
+        if(showProof){
+          const field=editor.d.querySelector('.fn-proof');
+          field.focus({preventScroll:true});
+          field.scrollIntoView({block:'center'});
+        }
+        editor.d.addEventListener('close',()=>{
+          if(!document.querySelector('dialog[open]')&&location.hash===projectUrl)review(a,back);
+        },{once:true});
       };
       for(const c of req){
-        const checks=checklist(c).length;
-        const gaps=[c.status!=='built'&&'Move to Done',checks&&checks+' checklist items left',
-          missing(c,map).length&&'Waiting for '+missing(c,map).map(id=>map.get(id)?.title||'missing task').join(', '),
-          !evidence(c,map)&&'Add evidence'].filter(Boolean);
+        const checks=checklist(c).length,waiting=missing(c,map),needsProof=!evidence(c,map);
+        const gaps=[c.status!=='built'&&'Move to Done',checks&&checks+' checklist items left'].filter(Boolean);
         const mark=button(c.checkedAt?'Undo review':'Mark checked',c.checkedAt?'rotate-ccw':'check',async()=>{
           if(!c.checkedAt&&!who.value.trim()){who.focus();throw Error('Enter who reviewed this work.')}
           await a.patch(c.id,{checkedBy:c.checkedAt?'':who.value.trim(),checkedAt:c.checkedAt?'':new Date().toISOString()});
           paint();
         },'ws-btn outline');
-        mark.disabled=!!gaps.length||!!canvas.submittedAt;
+        mark.disabled=!ready(c,map)||!!canvas.submittedAt;
         const proof=map.get(c.evidenceId);
+        const hint=!c.checkedAt&&window.BKPlanner.reviewHint(c.title,text(c.evidence));
         const row=h('section','fn-item',h('div','fn-row',h('strong','',c.title),a.tool('Unpin '+c.title,'x',async()=>{await a.patch(c.id,{required:false});paint()})),
           c.source&&h('blockquote','fn-source',c.source),
           summary(a,c),text(c.evidence)&&h('p','',c.evidence),c.image&&h('small','','Image attached'),
-          proof&&button('Inspect '+proof.title,'link-2',()=>edit(proof.id)),
-          h('p',gaps.length?'fn-alert':'fn-valid',gaps.join(' · ')||(c.checkedAt?'Checked by '+c.checkedBy+' · '+new Date(c.checkedAt).toLocaleString():'Ready for review')),
+          hint&&h('p','fn-alert',hint),
+          proof&&button('Inspect '+proof.title,'link-2',()=>edit(proof.id,c.id)),
+          proof?.quote&&!map.has(proof.quote.sourceId)&&h('p','fn-alert','This passage lost its source. Link another passage or add evidence directly.'),
+          gaps.length?h('p','fn-alert',gaps.join(' · ')):null,
+          waiting.map(id=>map.has(id)?button('Waiting for '+map.get(id).title,'arrow-right',()=>edit(id,c.id),'ws-btn fn-fix'):h('p','fn-alert','Missing prerequisite')),
+          needsProof&&button('Add evidence','plus',()=>edit(c.id,c.id,true),'ws-btn fn-fix'),
+          !hint&&ready(c,map)&&h('p','fn-valid',c.checkedAt?'Checked by '+c.checkedBy+' · '+new Date(c.checkedAt).toLocaleString():'Ready for review'),
           h('div','fn-row',button('Open card','pencil',()=>edit(c.id)),mark));
+        row.dataset.requirement=c.id;
         m.body.append(row);
       }
       m.footer.replaceChildren(h('p','ws-hint',canvas.submittedAt?'Recorded locally on '+new Date(canvas.submittedAt).toLocaleString():'Submit through your official channel first. This records the date on this device only.'));
@@ -143,6 +164,11 @@ window.BKFinish=(()=>{
       m.footer.append(record);
     }
     paint();m.show();
+    if(previous.rowId){
+      m.body.scrollTop=previous.scroll;
+      const row=Array.from(m.body.querySelectorAll('.fn-item')).find(el=>el.dataset.requirement===previous.rowId);
+      row?.querySelector('.fn-row:last-child button')?.focus({preventScroll:true});
+    }
   }
 
   function template(a){
@@ -225,6 +251,33 @@ window.BKFinish=(()=>{
     }
     return rows;
   }
+  function suggest(open,today,budget){
+    const score=r=>[r.deadline.slice(0,10)<=today?0:1,minutes(r.c)&&minutes(r.c)<=budget?0:1,
+      day(r.c.workDate)&&r.c.workDate<=today?0:1,r.deadline,r.unlocks.length?0:1,required(r.c)?0:1,
+      r.c.status==='running'?0:1,r.c.priority==='must'?0:1].join('|');
+    const candidates=open.filter(r=>!r.blocked.length&&r.c.priority!=='later');
+    candidates.sort((a,b)=>score(a).localeCompare(score(b)));
+    return candidates[0]||open.find(r=>!r.blocked.length);
+  }
+  function latest(open){
+    const at=c=>String(array(c.events).at(-1)?.at||'');
+    return open.filter(r=>r.c.nextStep||r.c.status==='running'||array(r.c.events).some(e=>e?.text==='Edited.'))
+      .sort((a,b)=>at(b.c).localeCompare(at(a.c)))[0];
+  }
+  function boardFocus(a){
+    if(a.sample||!a.cards.length||a.cards.some(c=>c.status==='idea')||array(a.canvas.strokes).length)return;
+    const {h,button}=a;
+    const open=workRows(a,false).filter(r=>!done(r.c));
+    const last=latest(open.filter(r=>!r.blocked.length));
+    const choice=last||suggest(open,dateKey(),Number(getPref('budget','30')));
+    if(!choice)return;
+    const {c}=choice,mins=minutes(c);
+    const caption=[last?'Pick up where you left off':'Next up',mins&&mins+' min'].filter(Boolean).join(' · ');
+    const step=c.nextStep||checklist(c)[0]?.text||text(c.detail,160);
+    return h('div','fn-pick',print(h),
+      h('div','',h('small','fn-kicker',caption),h('h2','',c.title),step&&h('p','ws-hint',step)),
+      button(last?'Resume':'Open task','arrow-right',()=>a.editor(c.id),'ws-btn outline'));
+  }
   let override='';
   function render(a,surface){
     const {h,button,tool,icon,mode,project}=a;
@@ -265,13 +318,8 @@ window.BKFinish=(()=>{
       surface.append(group);
     }
     if(focus){
-      const score=r=>[r.deadline.slice(0,10)<=today?0:1,minutes(r.c)&&minutes(r.c)<=budget?0:1,
-        day(r.c.workDate)&&r.c.workDate<=today?0:1,r.deadline,r.unlocks.length?0:1,required(r.c)?0:1,
-        r.c.status==='running'?0:1,r.c.priority==='must'?0:1].join('|');
-      const candidates=open.filter(r=>!r.blocked.length&&r.c.priority!=='later');
-      candidates.sort((a,b)=>score(a).localeCompare(score(b)));
       const chosen=open.find(r=>!r.blocked.length&&override===JSON.stringify([r.p.id,r.c.id]));
-      const choice=chosen||candidates[0]||open.find(r=>!r.blocked.length);
+      const choice=chosen||suggest(open,today,budget);
       const p=choice?.p||project;
       const cards=p.id===project.id?a.cards:a.read(p.id).cards;
       const req=cards.filter(required),map=byId(cards);
@@ -294,13 +342,13 @@ window.BKFinish=(()=>{
         const why=[unlocks.length?'Unblocks '+unlocks[0].title:'',day(c.workDate)&&c.workDate<=today?'Planned for '+dateLabel(c.workDate):'',day(c.due)?'Due '+label(c):''].filter(Boolean);
         action.append(h('small','fn-kicker',(fits?'Next step':mins?'Start a smaller step':'Set an estimate')+' · '+(mins?mins+' min total':'Time unknown')),
           h('h3','',c.title),h('p','ws-hint',step||(!fits?'Choose one small part and add it to the checklist.':c.detail?.slice?.(0,150)||'Open the card to get started.')),
-          why.length?h('p','ws-hint',why.join(' · ')):null,
-          chosen?button('Use suggested step','rotate-ccw',()=>{override='';render(a,surface)}):null,
-          h('div','fn-row',button('Open card','arrow-right',()=>edit(choice),'ws-btn main'),button('Handoff','send',()=>visit(choice,api=>api.studio('handoff')))));
+          why.length?h('p','ws-hint',why.join(' · ')):'',
+          chosen?button('Use suggested step','rotate-ccw',()=>{override='';render(a,surface)}):'',
+          h('div','fn-row',button(c.nextStep?'Resume':'Open card','arrow-right',()=>edit(choice),'ws-btn main'),button('Handoff','send',()=>visit(choice,api=>api.studio('handoff',c.id)))));
       }else action.append(h('p','ws-hint',open.length?'Check dependencies below before starting.':'No open tasks. Check your requirements or add a task.'));
       surface.append(h('section','fn-focus',hero,h('div','fn-split',progress,action)));
-      const last=open.filter(r=>r.c.nextStep||r.c.status==='running'||array(r.c.events).some(e=>e?.text==='Edited.')).sort((a,b)=>String(array(b.c.events).at(-1)?.at).localeCompare(String(array(a.c.events).at(-1)?.at)))[0];
-      if(last){
+      const last=latest(open);
+      if(last&&last!==choice){
         const b=button('Resume','play',()=>edit(last),'ws-btn outline');
         surface.append(h('div','fn-resume',h('span','',last.c.title,h('span','fn-meta',last.c.nextStep||last.p.name)),b));
       }
@@ -313,9 +361,16 @@ window.BKFinish=(()=>{
     }else{
       const dates=[...new Set(rows.flatMap(r=>[day(r.c.due),day(r.c.workDate)]).filter(Boolean))].sort();
       if(!dates.length)surface.append(h('p','ex-free',icon('calendar-days'),'Set a work date or deadline on a card to schedule it here.'));
-      const perDay=a.input(getPref('capacity','120'),'Minutes',4);perDay.type='number';perDay.min=1;perDay.max=1440;
-      perDay.onchange=()=>{if(perDay.value&&perDay.checkValidity())change('capacity',perDay.value)};
-      const load=h('section','fn-load',a.field('Minutes available each day',perDay));
+      const combined=all&&!!scope;
+      const capacity=(!combined&&a.canvas.dailyMinutes)||getPref('capacity','120');
+      const perDay=a.input(capacity,'Minutes',4);perDay.type='number';perDay.min=1;perDay.max=1440;perDay.required=true;
+      perDay.onchange=async()=>{
+        if(!perDay.reportValidity()){perDay.value=capacity;return}
+        if(combined||a.sample){change('capacity',perDay.value);return}
+        try{await a.commit({cards:a.cards,canvas:{...a.canvas,dailyMinutes:Number(perDay.value)}})}
+        catch{perDay.value=capacity}
+      };
+      const load=h('section','fn-load',a.field(combined?'Minutes each day across all projects':'Minutes available each day',perDay));
       const tight=open.filter(r=>day(r.c.due)&&day(r.c.workDate)&&r.c.workDate>r.c.due);
       for(const d of dates){
         const planned=open.filter(r=>(day(r.c.workDate)||day(r.c.due))===d&&r.c.priority!=='later');
@@ -338,5 +393,5 @@ window.BKFinish=(()=>{
       section('Unscheduled',rows.filter(r=>!day(r.c.due)&&!day(r.c.workDate)));
     }
   }
-  return {render,actions,review,fields,fromDraft,reconcile,template};
+  return {render,actions,review,fields,fromDraft,reconcile,template,boardFocus};
 })();

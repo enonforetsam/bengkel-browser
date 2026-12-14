@@ -30,10 +30,11 @@ window.BKExtras=(()=>{
     if(!Number.isFinite(+date))return '';
     return date.toLocaleDateString(undefined,{day:'numeric',month:'short',weekday:day?'short':undefined,year:date.getFullYear()!==new Date().getFullYear()?'numeric':undefined});
   };
-  function summary({h,icon},t){
+  function summary({h,icon,board},t){
     const today=dateKey(),url=link(t.url),items=[];
     if(t.required)items.push(h('span','',icon(t.checkedAt?'circle-check':'list-checks'),t.checkedAt?'Checked':'Required'));
-    if(t.due)items.push(h('span',t.due<today&&t.status!=='built'?'late':'',icon('calendar-days'),(t.due===today?'Today':dateLabel(t.due))+(t.dueTime?' · '+t.dueTime:'')));
+    if(board&&t.workDate&&t.workDate!==t.due&&t.status!=='built')items.push(h('span','',icon('calendar-check-2'),t.workDate===today?'Work today':'Work '+dateLabel(t.workDate)));
+    if(t.due)items.push(h('span',t.due<today&&t.status!=='built'?'late':'',icon('calendar-days'),(board?'Due ':'')+(t.due===today?(board?'today':'Today'):dateLabel(t.due))+(t.dueTime?' · '+t.dueTime:'')));
     if(t.assignee)items.push(h('span','',icon('user-round'),t.assignee));
     if(url)items.push(h('span','',icon('link-2'),url.hostname));
     if(t.attachment?.name)items.push(h('span','',icon('paperclip'),t.attachment.name));

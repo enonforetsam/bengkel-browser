@@ -165,7 +165,7 @@ window.BKPlanner = (() => {
     const academic=assignment.test(first)||/\b(?:rubric|marking criteria|assignment brief|coursework|tugasan kursus)\b/i.test(text);
     const instruction=/\b(?:submit|hand in|deadline|due|hantar|tarikh akhir|pemarkahan|word count|patah perkataan)\b/i.test(text);
     if(academic||(instruction&&assignment.test(text)))return 'assignment';
-    if(launch.test(first)||(/\b(?:app|website|aplikasi)\b/i.test(text)&&
+    if(launch.test(first)||(/\b(?:app|website|site|aplikasi)\b/i.test(text)&&
       /\b(?:pilot|launch|release|mvp|demo|video|prototype|deadline|by|before|sebelum|lancar)\b/i.test(text)))return 'launch';
     if(messages.length===1 && ownerOf(messages[0]).self && !/^(?:saya|aku) nak\b/i.test(first))return 'list';
     return messages.length===1?'template':'list';
@@ -175,31 +175,64 @@ window.BKPlanner = (() => {
     return {title,tag,minutes,detail,dependsOn,status:'upcoming',priority:'should'};
   }
   const counts = /\b(\d+(?:[,.]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten|satu|dua|tiga|empat|lima|enam|tujuh|lapan|sembilan|sepuluh)\s*[-– ]?\s*(?:academic |scholarly |peer.reviewed |credible |reliable |akademik )?(sources?|citations?|references?|minutes?|mins?|minit|seconds?|saat|words?|pages?|slides?|customers?|users?|testers?|interviews?|sumber|rujukan|patah perkataan|perkataan|halaman|pengguna)\b/gi;
+  // Only compare explicit quantities. A discrepancy is a prompt for the reviewer,
+  // never an automatic grade or a reason to prevent a manual decision.
+  function reviewHint(title,evidence){
+    if(!evidence||typeof title!=='string')return '';
+    const number=s=>{
+      if(/^\d+$/.test(s))return Number(s);
+      const words='one two three four five six seven eight nine ten satu dua tiga empat lima enam tujuh lapan sembilan sepuluh'.split(' ');
+      return 1+words.indexOf(s.toLowerCase())%10;
+    };
+    const unit=s=>/^(?:source|citation|reference|sumber|rujukan)/i.test(s)?'sources':
+      /^(?:customer|user|tester|interview|pengguna)/i.test(s)?'people':/^(?:min|sec|saat)/i.test(s)?'time':'';
+    const measures=s=>[...s.matchAll(counts)].filter(m=>unit(m[2])&&number(m[1])>0);
+    const targets=measures(title);
+    if(targets.length!==1)return '';
+    const [,value,label]=targets[0],kind=unit(label),target=number(value);
+    if(kind==='time'){
+      const runtime=evidence.trim().match(/^(?:(?:demo|video|length|duration|runtime|recording)\s*[:=]?\s*)?(\d{1,3}):([0-5]\d)(?:\s*(?:min|minutes))?[.]?$/i);
+      const mins=/^min/i.test(label);
+      if(runtime && 60*Number(runtime[1])+Number(runtime[2])>target*(mins?60:1))
+        return 'Check the runtime. The recording runs longer than '+target+(mins?' minute':' second')+(target===1?'':'s')+'.';
+      return '';
+    }
+    const progress=evidence.match(/\b(\d+)\s*(?:of|\/)\s*(\d+)\b/i);
+    const reported=measures(kind==='people'?evidence.replace(/\btests?\b/gi,'users'):evidence).filter(m=>unit(m[2])===kind);
+    const actual=progress&&Number(progress[2])===target?Number(progress[1]):reported.length===1?number(reported[0][1]):NaN;
+    if(!(actual<target))return '';
+    return 'Check the count. Your evidence mentions '+actual+' of '+target+' '+(kind==='people'?'people':'sources')+'.';
+  }
   function outputs(text,kind) {
     const cards=[];
-    const chunks=text.split(/\n+|(?<=[.?!;])\s+|(?:,\s+|\s+(?:and|but|dan|tetapi)\s+)(?=(?:optional|bonus|must|no |not |required|wajib|pilihan|tidak perlu)\b)/i)
+    const chunks=text.split(/\n+|(?<=[.?!;])\s+|(?:,\s+|\s+(?:and|but|dan|tetapi)\s+)(?=(?:optional(?:ly)?|bonus|must|no(?! later)|not|do not|don[’\x27]t|required|wajib|pilihan|tidak perlu)\b)/i)
       .map(s=>line(s,8000)).filter(Boolean);
-    const optional=/\b(?:optional|bonus|nice.to.have|if time|not (?:needed|required|mandatory)|do not|don['’]t|no (?:need|video|demo|slides?|repo|report|paper|poster|sources?|citations?)|can skip|tidak perlu|pilihan|jika sempat)\b/i;
+    const negative=/\b(?:not (?:needed|required|mandatory|necessary)|do not|don['’]t|need not|no (?:need|video|demo|slides?|repo|public|report|paper|poster|sources?|citations?|user test|pilot page|landing page)|tidak perlu)\b/i;
+    const optional=/\b(?:optional(?:ly)?|bonus|nice.to.have|if time|can skip|pilihan|jika sempat)\b/i;
+    const deferred=s=>negative.test(s)||optional.test(s);
+    // Bind details to the same clause as the request. A bonus task can have its own quantity.
+    const find=pattern=>chunks.find(s=>pattern.test(s)&&!deferred(s)) ||
+      chunks.find(s=>pattern.test(s)&&!negative.test(s)) || '';
     const add=(title,tag,minutes,detail,pattern,dependsOn=[])=>{
       const card=suggested(title,tag,minutes,detail,dependsOn);
-      const snippet=pattern && chunks.find(s=>pattern.test(s) && !optional.test(s));
+      const snippet=typeof pattern==='string'?pattern:pattern&&find(pattern);
       if(snippet){
-        const start=Math.max(0,snippet.search(pattern)-100);
-        Object.assign(card,{required:true,priority:'must',source:line(snippet.slice(start),500)});
-      }
-      else if(pattern&&chunks.some(s=>pattern.test(s)&&optional.test(s)))card.priority='later';
+        const start=typeof pattern==='string'?0:Math.max(0,snippet.search(pattern)-100);
+        card.source=line(snippet.slice(start),500);
+        if(deferred(snippet))card.priority='later';
+        else Object.assign(card,{required:true,priority:'must'});
+      }else if(pattern&&chunks.some(s=>pattern.test(s)))card.priority='later';
       cards.push(card);
       return cards.length-1;
     };
-    const values=[...text.matchAll(counts)].filter(m=>!/APA\s*$/i.test(text.slice(0,m.index))).map(m=>m[0]);
-    const amount = pattern => [...new Set(values.filter(v=>pattern.test(v)))].join(' / ');
-    const words=amount(/word|page|perkataan|halaman/i), refs=amount(/source|reference|citation|sumber|rujukan/i), duration=amount(/min|sec|saat/i);
-    const people=amount(/customer|user|tester|interview|pengguna/i);
+    const amount=(pattern,from=text)=>[...new Set([...from.matchAll(counts)]
+      .filter(m=>pattern.test(m[2])&&!/APA\s*$/i.test(from.slice(0,m.index))).map(m=>m[0]))].join(' / ');
+    const words=amount(/word|page|perkataan|halaman/i);
     const video=/\b(?:video|demo clip|screencast|rakaman)\b/i, repo=/\b(?:repo|repository|github|source code|kod sumber)\b/i;
     const slides=/\b(?:slides?|slide deck|presentation|pitch deck|pembentangan|slaid)\b/i;
     const prototype=kind==='assignment' ?
       /\b(?:prototype|prototaip|mvp|working demo|live demo|(?:build|develop|create|bina|membina) (?:an? )?(?:app|website|aplikasi))\b/i :
-      /\b(?:prototype|prototaip|app|website|mvp|working demo|aplikasi|live demo)\b/i;
+      /\b(?:prototype|prototaip|app|website|site|mvp|working demo|aplikasi|live demo)\b/i;
     const paper=/\b(?:essay|research paper|paper|report|thesis|dissertation|laporan|esei|makalah)\b/i;
     const output=(prefix,what)=>line(prefix ? what+' · '+prefix : what,200);
     const student=kind==='assignment',team=kind==='entrant';
@@ -207,27 +240,51 @@ window.BKPlanner = (() => {
     if(student){
       const rubric=add('Check the marking criteria','Brief',15,'Copy the rubric into your notes. Match each criterion to a section or piece of evidence.');
       const thesis=add('Outline the argument','Outline',25,'Write a claim and the two strongest objections. Mark the gaps in your evidence.',null,[rubric]);
-      const sources=add(output(refs,'Collect and cite sources'),'Research',45,'Keep the author, date, URL and page with each useful passage. Check that each source supports a claim.',/\b(?:sources?|references?|citations?|sumber|rujukan|bibliography)\b/i,[thesis]);
+      const review=find(/\b(?:bring|prepare|show|present|share|provide)\b[^.!?;]{0,80}\b(?:citation|reference)s?\b[^.!?;]{0,60}\b(?:review|seminar|meeting|tutorial|class|critique)\b/i);
+      const instruction=review.match(/\b(?:bring|prepare|show|present|share|provide)\b[^.!?;]{0,80}\b(?:citation|reference)s?\b[^.!?;]{0,60}\b(?:review|seminar|meeting|tutorial|class|critique)\b/i)?.[0];
+      const refText=chunks.filter(s=>!deferred(s)).join('\n').replace(instruction||'','');
+      const refs=amount(/source|reference|citation|sumber|rujukan/i,refText);
+      const sourcePattern=/\b(?:sources?|references?|citations?|sumber|rujukan|bibliography)\b/i;
+      const refClause=chunks.find(s=>!deferred(s)&&sourcePattern.test(s.replace(instruction||'','')));
+      const sources=add(output(refs,'Collect and cite sources'),'Research',45,'Keep the author, date, URL and page with each useful passage. Check that each source supports a claim.',refClause,[thesis]);
+      if(instruction)add(instruction[0].toUpperCase()+instruction.slice(1),'Review',10,'Choose a passage you can explain and bring its full citation.',review,[sources]);
       const style=text.match(/\b(?:APA(?:\s+\d(?:th)?)?|MLA|Harvard|Chicago|IEEE)\b/i)?.[0];
       if(style){
         cards[sources].title=line(cards[sources].title+' · '+style,200);
         cards[sources].detail+=' Check formatting against the '+style+' style guide.';
       }
       const doc=text.match(paper)?.[0]||'draft';
-      build=add(output(words,'Write the '+doc.toLowerCase()),'Draft',60,'Explain your reasoning in your own words. Check word count and citations against the original brief.',paper,[sources]);
+      const writing=/^[\d,.]+-word$/i.test(words)?'Write the '+words+' '+doc.toLowerCase():output(words,'Write the '+doc.toLowerCase());
+      build=add(writing,'Draft',60,'Explain your reasoning in your own words. Check word count and citations against the original brief.',paper,[sources]);
       if(prototype.test(text))build=add('Prepare a working prototype','Build',60,'Make one complete path work with realistic data.',prototype,[rubric]);
       if(/\bposter\b/i.test(text))add('Prepare the poster','Design',45,'Check dimensions, sources and text size on the final export.',/\bposter\b/i,[build]);
     }else{
       const goal=add(team?'Match the idea to the judging criteria':'Choose one customer problem','Scope',15,team?'Check the rules, permitted tools, eligibility and submission fields. Pick one use case to demonstrate.':'Name the first audience and the task they struggle with. Decide how you will tell whether the pilot helped.');
       build=add(team?'Build a working prototype':'Build one working flow','Build',60,'Use realistic data. Test a complete path and its failure state. Defer optional features.',prototype,[goal]);
-      add(output(people,team?'Rehearse with a first-time user':'Watch a customer try it'),'Test',25,'Share the preview with permission. Watch without giving hints, record the first obstacle and decide what to change.',/\b(?:test(?:ing)? with|user test|interview\w*|testers?|uji (?:bersama|dengan)|(?:\d+|three|five|tiga|lima) (?:users?|customers?|pengguna))\b/i,[build]);
+      const testing=/\b(?:test(?:ing)?(?: [^.!?;,]{1,60}?)? (?:with|on)|user test\w*|interview\w*|testers?|uji (?:bersama|dengan)|(?:users?|customers?|pengguna) (?:to )?test)\b/i;
+      const test=find(testing);
+      const people=amount(/customer|user|tester|interview|pengguna/i,test||find(/\b(?:users?|customers?|pengguna)\b/i));
+      const flow=test.match(/\btest(?:ing)? ([^.!?;,]{1,60}?) (with|on)\b/i);
+      const task=flow&&people?'Test '+flow[1]+' '+flow[2]+' '+people:
+        output(people,flow?'Test '+flow[1]:team?'Rehearse with a first-time user':'Watch a customer try it');
+      add(task,'Test',25,'Share the preview with permission. Watch without giving hints, record the first obstacle and decide what to change.',testing,[build]);
       if(!team){
-        if(/\blanding page\b/i.test(text))add('Publish the landing page','Launch',30,'Check the value proposition, mobile layout and call to action.',/\blanding page\b/i,[build]);
+        const pagePattern=/\b(?:landing|pilot|launch|signup|sign-up) page\b/i;
+        const page=find(pagePattern);
+        if(page)add('Publish the '+page.match(pagePattern)[0],'Launch',30,'Check the value proposition, mobile layout and call to action.',page,[build]);
         add('Invite the first pilot group','Outreach',20,'Choose a small group. Draft a personal invitation with a concrete question and a feedback channel.',null,[build]);
       }
     }
-    if(team||video.test(text))add(output(duration,'Record the demo video'),'Demo',30,'Show the problem and the working path. Check runtime, sound and access before sharing the link.',video,[build]);
-    if(team||repo.test(text))add('Check repository access','Code',10,'Follow the submission rules for visibility. Test setup instructions and permissions as a reviewer.',repo,[build]);
+    const demo=find(/\b(?:demo(?:nstration)?|video|screencast|rakaman)\b/i);
+    if(demo){
+      const title=video.test(demo)?'Record the demo video':'Prepare the demo';
+      const duration=amount(/min|sec|saat/i,demo);
+      const action=/^\w+-(minute|second)$/i.test(duration)?title.replace('the demo','the '+duration+' demo'):output(duration,title);
+      add(action,'Demo',30,'Show the problem and the working path. Check time limits and presentation rules.',demo,[build]);
+    }
+    const code=find(repo);
+    const visibility=code.match(/\b(public|private)\s+(?:github\s+)?repo(?:sitory)?\b/i)?.[1];
+    if(code||team&&!repo.test(text))add(visibility?'Check '+visibility.toLowerCase()+' repository access':'Check repository access','Code',10,'Follow the submission rules for visibility. Test setup instructions and permissions as a reviewer.',code,[build]);
     if(slides.test(text))add(output(amount(/slides?/i),'Prepare the presentation'),'Slides',45,'Tell the story with the problem, your approach, evidence and what changed.',slides,[build]);
     if(team)add('Write the project story','Submission',25,'Cover the problem, what works, the tools used and what you learned.',/\b(?:project story|description|write.up)\b/i,[build]);
     // Keep extra explicit requirements, which are easy to miss in long rubrics.
@@ -238,7 +295,7 @@ window.BKPlanner = (() => {
       if(!title||/^(?:requirements?|deliverables?|rubric|tasks?):?$/i.test(title))continue;
       if(cards.length>=limit-1)throw Error('This brief has more than 100 tasks. Plan one section at a time.');
       if(/^(?:submit|hantar)\b/i.test(title)&&/\b(?:moodle|google classroom|devpost|canvas|blackboard|turnitin|google drive|github classroom)\b/i.test(title))continue;
-      const required=!optional.test(s);
+      const required=!deferred(s);
       cards.push({...suggested(title,'Brief',30,s),source:s,required,priority:required?'must':'later'});
     }
     const last=suggested(student?'Check the final file and submit':team?'Review and submit the entry':'Publish and collect feedback',student||team?'Submit':'Launch',15,
@@ -249,7 +306,7 @@ window.BKPlanner = (() => {
       const portal=text.match(/\b(?:moodle|google classroom|devpost|canvas|blackboard|turnitin|google drive|github classroom)\b/i)?.[0];
       if(format)last.title+=' · '+format.toUpperCase();
       if(portal)last.title+=' via '+portal;
-      const instruction=chunks.find(s=>/^(?:submit|hantar)\b/i.test(s)&&!optional.test(s)&&!cards.some(c=>c.source===line(s,500)));
+      const instruction=chunks.find(s=>/^(?:submit|hantar)\b/i.test(s)&&!deferred(s)&&!cards.some(c=>c.source===line(s,500)));
       if(instruction)Object.assign(last,{required:true,priority:'must',source:line(instruction,500)});
     }
     cards.push(last);
@@ -531,25 +588,28 @@ window.BKPlanner = (() => {
         const today=dayKey(new Date());
         let total=0;
         const cursor=end?new Date(end+'T12:00:00'):null;
-        let used=0,over=false;
+        let used=0,over=false,tooLong=false;
         for(const c of [...draft.cards].reverse()){
           if(!manualDue.has(c)){
             c.due=c.status==='idea'?'':end;c.dueTime=c.status==='idea'?'':date.dueTime;
           }
-          if(c.status==='idea'){if(!manualWork.has(c))c.workDate='';continue;}
-          total+=c.minutes||25;
+          if(c.status==='idea'||c.priority==='later'){if(!manualWork.has(c))c.workDate='';continue;}
+          const duration=c.minutes||25;
+          total+=duration;
+          if(duration>allowance)tooLong=true;
           if(manualWork.has(c)){
             if(cursor&&validDay(c.workDate)&&c.workDate<=dayKey(cursor)){
-              cursor.setTime(+new Date(c.workDate+'T12:00:00'));used=c.minutes||25;
+              used=(c.workDate===dayKey(cursor)?used:0)+duration;
+              cursor.setTime(+new Date(c.workDate+'T12:00:00'));
             }
             continue;
           }
           if(!cursor){c.workDate='';continue;}
-          used+=c.minutes||25;
-          if(used>allowance){
-            const back=Math.floor((used-1)/allowance);
-            cursor.setDate(cursor.getDate()-back);used-=back*allowance;
+          // Timeline counts the whole estimate on a single work date.
+          if(used&&used+duration>allowance){
+            cursor.setDate(cursor.getDate()-1);used=0;
           }
+          used+=duration;
           const target=dayKey(cursor);
           if(target<today)over=true;
           c.workDate=target<today?today:target;
@@ -558,7 +618,8 @@ window.BKPlanner = (() => {
         const hours=Math.floor(total/60), mins=total%60;
         const duration=[hours&&hours+'h',mins&&mins+'m'].filter(Boolean).join(' ')||'0m';
         load.textContent=duration+' estimated. '+(!end?'Add a deadline for suggested work dates.':over?'More work than time. Review scope or increase daily time.':'Work dates are suggestions. Edit them on any card.');
-        load.classList.toggle('pl-issue',over);
+        if(tooLong)load.textContent+=' A task exceeds your daily time. Split it into smaller tasks or increase the budget.';
+        load.classList.toggle('pl-issue',over||tooLong);
       }
       function attention(){
         review.replaceChildren();
@@ -602,6 +663,7 @@ window.BKPlanner = (() => {
           minutes.type='number';minutes.min=1;minutes.max=1440;
           minutes.oninput=()=>{card.minutes=Number(minutes.value);};
           const priority=select('priority','Priority',[['should','Should'],['must','Must'],['later','Later']]);
+          priority.addEventListener('change',()=>{recalc();refreshDates()});
           const required=h('input');required.type='checkbox';required.checked=!!card.required;
           required.setAttribute('aria-label','Required '+(index+1));
           const prereqs=h('div','pl-prereqs');
@@ -646,7 +708,7 @@ window.BKPlanner = (() => {
             const badge=h('span',card.required?'pl-required':'',card.required?'Required':card.source?'From brief':'Suggested');
             const list=[card.assignee&&'@'+card.assignee,card.workDate&&'Work '+card.workDate,
               card.due&&'Due '+card.due+(card.dueTime?' '+card.dueTime:''),card.minutes&&card.minutes+' min',count&&'After '+card.dependsOn.map(i=>'#'+(i+1)).join(', '),card.tag].filter(Boolean);
-            summary.replaceChildren(badge,list.length?' · '+list.join(' · '):'');
+            summary.replaceChildren('#'+(index+1)+' · ',badge,list.length?' · '+list.join(' · '):'');
             warning.textContent=card.issue||'';
           };
           required.oninput=()=>{
@@ -702,6 +764,7 @@ window.BKPlanner = (() => {
           }
         }
         const plan={
+          budget:date?Number(budget.value):undefined,
           name:line(name.value,100),brief:clean(brief.value.trim()),
           cards:draft.cards.map(c=>({
             title:line(c.title,200),status:c.status,detail:clean(c.detail.trim()),tag:line(c.tag,35),
@@ -727,5 +790,5 @@ window.BKPlanner = (() => {
     m.show(m.body.contains(description)?description:undefined);
     if(file)importBrief(file);
   }
-  return {open,examples,localPlan};
+  return {open,examples,localPlan,reviewHint};
 })();

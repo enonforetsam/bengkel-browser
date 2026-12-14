@@ -4,7 +4,7 @@
 (() => {
   const W = window.BKWorkspace, data = window.BengkelBrowser;
   const X = window.BKExtras, F = window.BKFinish;
-  let strip;
+  let strip,ideas;
   let mode='board',tabs,alternate,promptBar,dropActive=false;
   const root = document.getElementById('app');
   const names = { idea: 'Ideas', upcoming: 'To do', running: 'Doing', built: 'Done' };
@@ -103,7 +103,7 @@
   function remember(){
     if(project && !sample){
       try {localStorage.setItem(recent,project.id)}catch{}
-      history.replaceState(null,'','#/p/'+encodeURIComponent(project.id)+(mode==='canvas'?'/canvas':''));
+      history.replaceState(null,'','#/p/'+encodeURIComponent(project.id)+(mode==='board'?'':'/'+mode));
     }
   }
   function event(card,msg){
@@ -208,7 +208,7 @@
     const advance=button(action,null,()=>move(t.id,status),'ws-btn ws-advance');
     advance.append(icon(glyph));advance.setAttribute('aria-label',action+' '+t.title);
     const handle=h('span','ws-grab',icon('grip-vertical'));handle.setAttribute('aria-hidden','true');
-    node.append(h('div','ws-row',title,pickCard),X.summary({h,icon},t)||'',h('div','ws-task-foot',handle,metadata,advance));
+    node.append(h('div','ws-row',title,pickCard),X.summary({h,icon,board:true},t)||'',h('div','ws-task-foot',handle,metadata,advance));
     node.addEventListener('click',e=>{if(!e.target.closest('button'))e.shiftKey?toggle(t.id):editor(t.id)});
     return node;
   }
@@ -224,7 +224,11 @@
       if(!tasks.length)lane.append(button('Add task','plus',add,'ws-btn ws-empty'));
       return lane;
     });
-    strip.replaceChildren(...F.actions(api()));
+    const context=api();
+    strip.replaceChildren(...F.actions(context));
+    ideas.querySelector('.fn-pick')?.remove();
+    const pickUp=F.boardFocus(context);
+    if(pickUp)ideas.append(pickUp);
     board.replaceChildren(...groups);pick(selected);view.update(snapshot());
     undo.disabled=!past.length;drawAlternate();
     if(focus)Array.from(board.querySelectorAll('[data-task-id]')).find(e=>e.dataset.taskId===focus)?.querySelector('.ws-title').focus({preventScroll:true});
@@ -303,6 +307,8 @@
     const tag=input(old?.tag,'e.g. Design',35);
     const due=h('input','ws-input');due.type='date';due.value=old?.due||initialDue;
     const owner=input(old?.assignee,'Name',60);
+    const nextStep=input(old?.nextStep,'Where should you pick up?',300);
+    const cue=field('Next time',nextStep);
     const stageList=h('select','ws-input');
     for(const [key,val] of Object.entries(names))stageList.add(new Option(val,key,false,status===key));
     let color=colors.includes(old?.color)?old.color:colors[state.cards.filter(t=>t.status==='idea').length%4];
@@ -315,13 +321,14 @@
     const shapeField=field('Canvas shape',shape);
     const refresh=()=>{
       shapeField.hidden=swatches.hidden=stageList.value!=='idea';
+      cue.hidden=stageList.value==='idea'&&!old?.nextStep;
       for(const b of swatches.children)b.setAttribute('aria-pressed',String(b.dataset.color===color));
     };
     for(const c of colors){
       const b=tool(c+' sticky','check',()=>{color=c;refresh()});b.dataset.color=c;swatches.append(b);
     }
     stageList.onchange=refresh;refresh();
-    m.body.append(field('Title',title),h('div','ws-fields',field('Stage',stageList),field('Label',tag)),shapeField,swatches,field('Notes',notes),
+    m.body.append(field('Title',title),h('div','ws-fields',field('Stage',stageList),field('Label',tag)),shapeField,swatches,field('Notes',notes),cue,
       h('div','ws-fields',field('Assignee',owner),field('Due date',due)));
     const link=input(old?.url,'https://…',4096);link.type='url';
     const linkRow=h('div','ex-link',field('Web address',link));
@@ -395,7 +402,7 @@
       const card=stage(old?event(old,'Edited.'):cardOf(name,'upcoming'),stageList.value);
       const url=X.link(link.value.trim());
       if(link.value.trim()&&!url){link.focus();throw Error('Enter a full web address starting with https:// or http://.')}
-      const next={...card,title:name,tag:tag.value.trim(),detail:notes.value,checklist,color,image,art,attachment,
+      const next={...card,title:name,tag:tag.value.trim(),detail:notes.value,nextStep:nextStep.value.trim(),checklist,color,image,art,attachment,
         due:due.value,assignee:owner.value.trim(),url:url?.href,...planning()};
       if(shape.value!==(old?.shape||'')){
         next.shape=shape.value||undefined;
@@ -522,7 +529,7 @@
       projects:list,read:W.read,research,studio,liveRoom};
   }
   const research=id=>window.BKResearch.open(api(),id);
-  const studio=tab=>window.BKStudio.open(api(),tab);
+  const studio=(tab,cardId)=>window.BKStudio.open(api(),tab,cardId);
   const liveRoom=invite=>window.BKLive.open(api(),invite);
   const notes=()=>window.BKNotes.open(api());
   const map=()=>window.BKNotes.map(api());
@@ -565,7 +572,7 @@
       data.store.backend.kind==='folder'?'Changes are saved in your connected folder.':'Saved in this browser. Download a backup before clearing site data or switching devices.'));
     m.show();
   }
-  async function createFromDraft({name,brief='',cards}){
+  async function createFromDraft({name,brief='',cards,budget}){
     if(!Array.isArray(cards)||cards.length>100)throw Error('Please choose 100 cards or fewer.');
     const ids=cards.map(()=>crypto.randomUUID());
     const draft=cards.map((t,i)=>{
@@ -577,7 +584,8 @@
         assignee:label(t.assignee).slice(0,60),due:/^\d{4}-\d\d-\d\d$/.test(t.due)?t.due:'',checklist,
         color:colors.includes(t.color)?t.color:colors[i%4],createdAt:now(),events:[{at:now(),text:'Created.'}]};
     });
-    const p=await W.createFromDraft(name,{cards:draft,brief:label(brief).slice(0,8000)});
+    const canvas=Number.isInteger(budget)&&budget>=1&&budget<=1440?{dailyMinutes:budget}:{};
+    const p=await W.createFromDraft(name,{cards:draft,brief:label(brief).slice(0,8000),canvas});
     await openProject(p.id);
   }
   function planner(prompt='',file){
@@ -615,10 +623,8 @@
   }
   function setMode(next){
     mode=next;
-    if (next==='canvas' || location.hash==='#/canvas' || /^#\/p\/[^/]+\/canvas$/.test(location.hash)) {
-      const base = sample ? '#/' : '#/p/'+encodeURIComponent(project.id);
-      history.replaceState(null,'',base+(next==='canvas'?(sample?'canvas':'/canvas'):''));
-    }
+    if(sample)history.replaceState(null,'','#/'+(next==='board'?'':next));
+    else remember();
     const listMode=mode==='today'||mode==='timeline';
     if(promptBar)promptBar.hidden=mode!=='board';
     strip.hidden=mode!=='board';
@@ -725,7 +731,7 @@
     }
     projectButton=h('span','ws-project-name',project.name);
     const projects=button('',null,chooseProject,'ws-btn ws-project');
-    projects.append(projectButton,icon('chevron-down'));projects.title='Switch project';projects.setAttribute('aria-haspopup','dialog');
+    projects.append(projectButton,icon('chevron-down'));projects.title='Switch project · '+project.name;projects.setAttribute('aria-haspopup','dialog');
     saved=h('span','ws-saved');markSaved();
     root.classList.toggle('has-preview',!!sample);
     undo=tool('Undo','undo-2',()=>applyHistory(false));undo.classList.add('ws-undo');
@@ -753,7 +759,7 @@
     for(const [v,name] of [['','Actions…'],['group','Group ideas'],['split','Break down'],['gaps','Find gaps'],['summarize','Summarise'],['draft','Write a draft'],['present','Present'],['share','Share']])context.add(new Option(name,v));
     context.onchange=()=>{const v=context.value;context.value='';if(v==='share')share();else if(v==='present')present();else if(v)assistant(v)};
     statusBar.insertBefore(context,statusBar.children[1]);statusBar.hidden=true;
-    const ideas=h('section','ws-ideas');ideas.setAttribute('aria-label','Ideas');
+    ideas=h('section','ws-ideas');ideas.setAttribute('aria-label','Ideas');
     board=h('div','ws-board');content.append(ideas,board);root.append(statusBar);
     view=window.BKIdeas.mount(ideas,{
       edit:id=>editor(id), create:coords=>editor(null,'idea',coords), createShape, pickFiles,
@@ -793,7 +799,8 @@
       }
     }else {sample=project=state=null;render();return}
     if(kind==='today'||kind==='timeline')setMode(kind);
-    else if(kind==='canvas'||(kind==='p'&&parts[2]==='canvas'))setMode('canvas');
+    else if(kind==='canvas')setMode('canvas');
+    else if(kind==='p'&&['canvas','today','timeline'].includes(parts[2]))setMode(parts[2]);
     else if(kind==='plan'){
       const key=new Map([['assignment','Assignment'],['hackathon','Hackathon'],['startup','Startup launch']]).get(id);
       planner(window.BKPlanner.examples[key]||'');

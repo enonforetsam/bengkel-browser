@@ -27,10 +27,10 @@ window.BKStudio = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  function open(api, mode = 'builder') {
+  function open(api, mode = 'builder', savedCardId, initialFormat) {
     const {h, modal, field, input, button, submit, toast} = api;
     const cards = api.cards.map(c => ({...c}));
-    const chosen = new Set(api.selected || []);
+    const chosen = new Set(savedCardId ? [savedCardId] : api.selected || []);
     const m = modal('Project studio', 'st-desk');
     const hint = t => h('p','ws-hint',t);
     const row = (...kids) => h('div','st-row',kids);
@@ -164,9 +164,12 @@ window.BKStudio = (() => {
 
     function feedback() {
       const kind = select({feedback:'Feedback',interview:'User interview',bug:'Bug report'},'feedback');
-      const subject = select({'':'Whole project'},'');
-      for (const c of cards) subject.add(new Option(c.title,c.id));
-      subject.value = cards.find(c=>chosen.has(c.id))?.id || '';
+      function related() {
+        const subject = select({'':'Whole project'},'');
+        for (const c of cards) subject.add(new Option(c.title,c.id));
+        subject.value = cards.find(c=>chosen.has(c.id))?.id || '';
+        return subject;
+      }
       const configs = {
         feedback:{title:'What should change?',hint:'Capture a suggestion and decide what to do with it.',questions:[
           ['Feedback','What did they say or struggle with?'],['Reasoning','Why take this direction?']]},
@@ -177,22 +180,26 @@ window.BKStudio = (() => {
       };
       const drafts = {};
       const form = panel();
-      const content = panel(h('div','st-pair',field('Capture',kind), field('Related card',subject)),form);
+      const pair = h('div','st-pair');
+      const content = panel(pair,form);
       function render(next) {
         if (next) kind.value = next;
         const key = kind.value, config = configs[key];
         const draft = drafts[key] ||= {
+          subject:related(),
           title:input('',key==='bug'?'e.g. Checkout loses the selected date':'One clear takeaway',180),
           fields:config.questions.map(([,placeholder])=>area(placeholder,1000)),
           outcome:select(key==='bug'?{task:'Bug task',idea:'Bug idea'}:{task:'Follow-up task',decision:'Decision',idea:key==='interview'?'Interview note':'Feedback note'},key==='interview'?'idea':'task'),
           response:input('','e.g. Make the date picker remember my choice',180)
         };
-        const {title,fields,outcome,response} = draft;
-        const answer = field('Next action or decision',response);
+        const {title,fields,outcome,response,subject} = draft;
+        pair.replaceChildren(field('Capture',kind),field('Related card',subject));
+        const answer = panel(field('Next action or decision',response),
+          hint('Optional. This becomes the card title. The original title stays in its notes.'));
         form.replaceChildren(hint(config.hint),field(config.title,title),
           ...fields.map((f,i)=>field(config.questions[i][0],f)),field('Save as',outcome),answer);
         show(content);
-        const save = submit(m,'Save',async()=>{
+        async function saveRecord(withHandoff) {
           if (!clean(title.value)) { title.focus(); throw new Error('Give the card a short title.'); }
           const target = cards.find(c=>c.id===subject.value);
           const record = kind.options[kind.selectedIndex].text;
@@ -201,10 +208,20 @@ window.BKStudio = (() => {
           const detail = [target && 'About '+oneLine(target.title), action && record+'\n'+clean(title.value),
             ...fields.map((f,i)=>clean(f.value) && config.questions[i][0]+'\n'+clean(f.value))].filter(Boolean).join('\n\n');
           const item = {id:crypto.randomUUID(),title:action||clean(title.value),status:outcome.value==='task'?'upcoming':'idea',tag,detail};
-          await api.addCards([item],target?[{from:target.id,to:item.id}]:[]);
+          // Both paths create exactly one card. A draft has no external side effects.
+          save.disabled = handoff.disabled = true;
+          try { await api.addCards([item],target?[{from:target.id,to:item.id}]:[]); }
+          finally { save.disabled = handoff.disabled = false; }
+          if (!m.d.open) return;
           m.close();
+          if (withHandoff) {
+            open(api,'handoff',item.id,key==='bug'?'issue':'group');
+            return;
+          }
           toast('Saved in '+(item.status==='upcoming'?'To do':'Ideas')+(target?' and linked on the canvas':''));
-        });
+        }
+        const handoff = submit(m,key==='bug'?'Save & draft issue':'Save & hand off',()=>saveRecord(true),'ws-btn outline');
+        const save = submit(m,'Save',()=>saveRecord(false));
         outcome.onchange = () => {
           answer.hidden = outcome.value==='idea';
           save.textContent = outcome.value==='task'?'Create task':outcome.value==='decision'?'Save decision':'Save note';
@@ -226,6 +243,7 @@ window.BKStudio = (() => {
             b.setAttribute('aria-pressed',String(f===file));
             return b;
           }))),status);
+        if (file.omitted) content.append(h('p','ws-hint st-privacy',file.omitted));
         if (file.preview) content.append(file.preview);
         else {
           const preview = h('pre','st-text',file.text);
@@ -254,29 +272,61 @@ window.BKStudio = (() => {
       const owners = check('Owners'), dates = check('Due dates'), details = check('Card notes');
       const checks = check('Checklists'), priority = check('MVP priorities'), results = check('Results and evidence');
       const list = h('div','st-list');
-      const picked = cards.map(c=>({c,...check(cardLabel(c),chosen.has(c.id))}));
+      const picked = cards.map(c=>({c,...check(cardLabel(c),chosen.has(c.id))}))
+        .sort((a,b)=>Number(b.box.checked)-Number(a.box.checked));
       const count = h('span','st-stat');
       count.setAttribute('role','status');
       const explanation = hint('');
       const selection = h('div','st-between',count,row(
         button('Select all',null,()=>choose(()=>true)),button('Clear',null,()=>choose(()=>false))));
+      const extras = [details,owners,dates,priority,checks,results];
+      const draftByFormat = new Map();
+      let currentFormat;
+      const options = row(...extras.map(extra=>extra.label));
+      const notice = h('p','ws-hint st-privacy');
+      notice.setAttribute('role','status');
+      const listSection = panel(selection,list);
       const content = panel(h('div','st-pair',field('Format',type),field('Project title',name)),
-        explanation,caption,row(owners.label,dates.label,priority.label,details.label,checks.label,results.label),selection,list);
+        explanation,notice,options,caption,listSection);
+      const saved = cards.find(c=>c.id===savedCardId);
+      if (saved) content.prepend(h('div','st-saved',h('strong','',initialFormat?'Saved in '+stages[saved.status]:'From Today'),h('span','',saved.title)));
       const included = () => picked.filter(r=>!r.label.hidden && r.box.checked).map(r=>r.c);
       function update() {
         const n = included().length;
         count.textContent = n+' selected';
         preview.disabled = !n;
+        notice.hidden = false;
+        if (!n) {
+          notice.textContent = 'Select at least one card below to review your draft.';
+          notice.hidden = !picked.some(r=>!r.label.hidden);
+        } else if (type.value==='issue' && included().some(c=>c.tag==='Bug'&&c.detail)) {
+          notice.textContent = details.box.checked
+            ? 'All notes on selected cards will appear in your issue. Check them before copying.'
+            : 'Turn on Card notes to include bug details and any other notes on selected cards.';
+        } else {
+          notice.textContent = 'Extra fields are optional. Nothing is sent when you preview.';
+        }
       }
       function choose(fn) {
         for (const r of picked) if (!r.label.hidden) r.box.checked = fn(r.c);
         update();
       }
       function configure() {
+        // Changing the audience must not silently reuse a private message or opt-in.
+        if (currentFormat!==type.value) {
+          if (currentFormat) draftByFormat.set(currentFormat,{
+            message:note.value, fields:extras.map(e=>e.box.checked), cards:picked.map(r=>r.box.checked)
+          });
+          currentFormat=type.value;
+          const draft=draftByFormat.get(currentFormat);
+          note.value=draft?.message || '';
+          extras.forEach((e,i)=>{e.box.checked=!!draft?.fields[i];});
+          if (draft) picked.forEach((r,i)=>{r.box.checked=draft.cards[i];});
+        }
         const release = type.value==='release';
         explanation.textContent = {
           group:'Create a text update with the status of each chosen card. Paste it into WhatsApp or a group chat.',
-          issue:'Draft one Markdown issue from related cards. Include card notes for bug reproduction steps.',
+          issue:'Draft one GitHub issue. The first selected card supplies the title.',
           release:'Only Done cards appear here. Pick the changes worth announcing.',
           codex:'Set a goal for Codex. Include checklists for acceptance criteria and notes for implementation context.',
           claude:'Set a goal for Claude Code. Include checklists for acceptance criteria and notes for implementation context.'
@@ -297,9 +347,13 @@ window.BKStudio = (() => {
         const file = compose(type.value,items,name.value,note.value,{
           owners:owners.box.checked,dates:dates.box.checked,details:details.box.checked,checks:checks.box.checked,priority:priority.box.checked,results:results.box.checked
         });
+        if (type.value==='issue' && !details.box.checked && items.some(c=>c.tag==='Bug'&&c.detail)) {
+          file.omitted = 'This draft excludes bug details. Choose Edit and tick Card notes to include them.';
+        }
         review([file],()=>go('handoff'));
       });
       for (const r of picked) r.box.onchange = update;
+      details.box.onchange = update;
       type.onchange = configure;
       return next=>{
         if (next) type.value = next;
@@ -351,7 +405,7 @@ window.BKStudio = (() => {
         });
       };
     }
-    go(Object.hasOwn(tabs, mode)?mode:'builder');
+    go(Object.hasOwn(tabs, mode)?mode:'builder',initialFormat);
     m.show(nav.querySelector('[aria-pressed=true]'));
   }
 
