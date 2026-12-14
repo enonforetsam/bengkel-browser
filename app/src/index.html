@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <!-- The browser enforces "no network except your AI provider": nothing else can be fetched or posted to. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.anthropic.com https://api.openai.com; base-uri 'none'; form-action 'none'">
+  <!-- Models and workers are loaded locally. Only explicit AI actions use external HTTP endpoints. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' blob:; img-src 'self' data:; worker-src 'self'; connect-src 'self' https://api.anthropic.com https://api.openai.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Bengkel · Visual workspace</title>
   <meta name="description" content="Turn sticky notes into tasks on the same canvas. Start with Kopi Club or make a project of your own. No account needed.">
@@ -20,6 +20,10 @@
   <link rel="stylesheet" href="planner.css">
   <link rel="stylesheet" href="share.css">
   <link rel="stylesheet" href="extras.css">
+  <link rel="stylesheet" href="research.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="live.css">
+  <link rel="stylesheet" href="finish.css">
   <script src="boot.js"></script>
   <script src="secrets.js" defer></script>
   <script src="brain.js" defer></script>
@@ -35,6 +39,10 @@
   <script src="planner.js" defer></script>
   <script src="share.js" defer></script>
   <script src="extras.js" defer></script>
+  <script src="research.js" defer></script>
+  <script src="studio.js" defer></script>
+  <script src="live.js" defer></script>
+  <script src="finish.js" defer></script>
   <script src="workspace.js" defer></script>
 </head>
 <body>

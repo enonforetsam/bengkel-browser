@@ -1,0 +1,47 @@
+Bengkel optional document tools
+
+The files in this directory are distributed separately under their original
+licenses. They are served from the same origin as Bengkel. No install script,
+CDN or API account is needed to read a document.
+
+PDF.js (pdfjs-dist 5.7.284, Apache-2.0), Mozilla and contributors
+https://github.com/mozilla/pdf.js
+  legacy/build/pdf.min.mjs and legacy/build/pdf.worker.min.mjs, cmaps,
+  standard_fonts and wasm. See pdf/LICENSE.txt and the licenses within the
+  cmaps, standard_fonts and wasm directories. The overlay layout in
+  src/research.css is adapted from the corresponding PDF.js viewer styles.
+
+Tesseract.js 7.0.0 and tesseract.js-core 7.0.0 (Apache-2.0)
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+  dist/tesseract.esm.min.js, dist/worker.min.js and tesseract-core-lstm.js
+  with its matching .wasm. See ocr/LICENSE-tesseract.txt, ocr/LICENSE-core.txt
+  and bundled notices in ocr/*.LICENSE.txt and ocr/licenses/.
+
+English and Malay recognition data
+https://github.com/tesseract-ocr/tessdata_best
+https://github.com/naptha/tessdata
+  Integer models distributed in @tesseract.js-data/eng 1.0.0 and
+  @tesseract.js-data/msa 1.0.0 under 4.0.0_best_int. See
+  ocr/licenses/tessdata_best.txt (Apache-2.0). The npm packages use the
+  MIT license reproduced below.
+
+Copyright (c) Balearica and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

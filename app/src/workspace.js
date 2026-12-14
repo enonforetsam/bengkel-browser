@@ -3,7 +3,8 @@
 // All edits (including drags, AI proposals and undo) follow the same save path.
 (() => {
   const W = window.BKWorkspace, data = window.BengkelBrowser;
-  const X = window.BKExtras;
+  const X = window.BKExtras, F = window.BKFinish;
+  let strip;
   let mode='board',tabs,alternate,promptBar,dropActive=false;
   const root = document.getElementById('app');
   const names = { idea: 'Ideas', upcoming: 'To do', running: 'Doing', built: 'Done' };
@@ -125,6 +126,7 @@
     try {
       await materialize();
       const before=state;
+      if(mode==='edit')next=F.reconcile(before,next);
       await W.save(id,{cards:view.positioned(next.cards),canvas:mode==='edit'?view.positionedCanvas(next.canvas):next.canvas},before.cards);
       if(project?.id!==id)return;
       if(mode==='undo'){past.pop();future.push(before)}
@@ -222,6 +224,7 @@
       if(!tasks.length)lane.append(button('Add task','plus',add,'ws-btn ws-empty'));
       return lane;
     });
+    strip.replaceChildren(...F.actions(api()));
     board.replaceChildren(...groups);pick(selected);view.update(snapshot());
     undo.disabled=!past.length;drawAlternate();
     if(focus)Array.from(board.querySelectorAll('[data-task-id]')).find(e=>e.dataset.taskId===focus)?.querySelector('.ws-title').focus({preventScroll:true});
@@ -366,8 +369,18 @@
     };
     m.body.append(checks,pic,fileInfo,linkRow,h('div','ws-row ex-edit-tools',button('Checklist item','list-checks',()=>item({},true)),addImage,upload,
       button('Link','link-2',()=>{linkRow.hidden=false;link.focus()})));
+    if(old && (old.reference||old.quote||/\.pdf$/i.test(old.attachment?.name))){
+      m.body.append(button(old.quote?'Open source':'Read & cite','book-open',()=>{m.close();research(old.id)},'ws-btn outline'));
+    }
+    const planning=F.fields(api(),m,old||{},due);
     if(old){
       const remove=button('Remove','trash-2',async()=>{
+        const affected=state.cards.filter(c=>c.evidenceId===id||c.quote?.sourceId===id||Array.isArray(c.dependsOn)&&c.dependsOn.includes(id));
+        if(affected.length&&!remove.dataset.confirm){
+          remove.dataset.confirm='1';remove.lastChild.textContent='Remove anyway';
+          m.error.textContent='This will break links or dependencies for '+affected.map(c=>c.title).join(', ')+'. Review these before removing the card.';
+          return;
+        }
         const canvas={...state.canvas,links:state.canvas.links.filter(l=>l.from!==id&&l.to!==id)};
         await commit({cards:state.cards.filter(t=>t.id!==id),canvas});
         m.close();toast('Card removed. Use Undo to restore it.');
@@ -383,7 +396,7 @@
       const url=X.link(link.value.trim());
       if(link.value.trim()&&!url){link.focus();throw Error('Enter a full web address starting with https:// or http://.')}
       const next={...card,title:name,tag:tag.value.trim(),detail:notes.value,checklist,color,image,art,attachment,
-        due:due.value,assignee:owner.value.trim(),url:url?.href};
+        due:due.value,assignee:owner.value.trim(),url:url?.href,...planning()};
       if(shape.value!==(old?.shape||'')){
         next.shape=shape.value||undefined;
         delete next.canvasWidth;
@@ -399,7 +412,7 @@
     });
     title.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save.click()}};
     m.d.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();save.click()}});
-    m.show(title);
+    m.show(title);return m;
   }
   function reveal(card){
     const selector=card.status==='idea'?'[data-idea-id]':'[data-task-id]';
@@ -471,7 +484,46 @@
     q.oninput=update;q.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter')box.querySelector('button')?.click()};
     m.body.append(q,box);update();m.show(q);
   }
-  const api=()=>({project,sample,materialize,openProject,modal,button,tool,h,field,input,icon,submit,toast});
+  function api(){
+    const source=project?.id;
+    function guard(){
+      if(!source || source!==project?.id)throw Error('Return to the original project first.');
+    }
+    async function patch(id,fields){
+      guard();
+      const old=state.cards.find(c=>c.id===id);
+      if(!old)throw Error('Card unavailable.');
+      const changed=event({...stage(old,fields.status||old.status),...fields,id},'Updated.');
+      await commit({...state,cards:state.cards.map(c=>c===old?changed:c)});
+      return changed;
+    }
+    async function addCards(items,links=[]){
+      guard();
+      if(!items.length||items.length>100)throw Error('Add between 1 and 100 cards.');
+      const occupied=view.positioned(state.cards).filter(t=>t.status==='idea');
+      const origin=view.center();
+      const added=items.map((t,i)=>{
+        const c=cardOf(t.title,t.status||'upcoming',{color:colors[(i+occupied.length)%4],...t});
+        if(c.status==='idea'&&!Number.isFinite(c.x)){
+          let slot=0;
+          do{
+            c.x=origin.x+slot%3*274;c.y=origin.y+Math.floor(slot/3)*196;slot++;
+          }while(slot<occupied.length*12+12&&occupied.some(o=>Math.abs(c.x-o.x)<(o.canvasWidth||246)&&Math.abs(c.y-o.y)<(o.canvasHeight||165)));
+          occupied.push(c);
+        }
+        return c;
+      });
+      await commit({cards:[...state.cards,...added],canvas:{...state.canvas,links:[...state.canvas.links,...links]}});
+      return added;
+    }
+    return {project,sample,materialize,openProject,modal,button,tool,h,field,input,icon,submit,toast,editor,reveal,patch,addCards,
+      get cards(){return state?.cards||[]},get canvas(){return state?.canvas||{}},get selected(){return [...selected]},
+      commit:next=>{guard();return commit(next)},stage,move,setMode,names,mode,drawAlternate,create:createFromDraft,
+      projects:list,read:W.read,research,studio,liveRoom};
+  }
+  const research=id=>window.BKResearch.open(api(),id);
+  const studio=tab=>window.BKStudio.open(api(),tab);
+  const liveRoom=invite=>window.BKLive.open(api(),invite);
   const notes=()=>window.BKNotes.open(api());
   const map=()=>window.BKNotes.map(api());
   function options(){
@@ -483,6 +535,12 @@
     };
     if(project){
       option('Plan a project','sparkles',()=>planner());
+      option('Final checks','list-checks',()=>F.review(api()));
+      option('Research library','book-open',()=>research());
+      option('Builder studio','layers',()=>studio('builder'));
+      option('Review & handoff','send',()=>studio('handoff'));
+      option('Portfolio','presentation',()=>studio('portfolio'));
+      option('Clean template','copy',()=>F.template(api()));
       option('Add files','paperclip',pickFiles);
       option('Present cards','presentation',present);
       option('Share cards','share-2',share);
@@ -509,26 +567,37 @@
   }
   async function createFromDraft({name,brief='',cards}){
     if(!Array.isArray(cards)||cards.length>100)throw Error('Please choose 100 cards or fewer.');
+    const ids=cards.map(()=>crypto.randomUUID());
     const draft=cards.map((t,i)=>{
       const status=Object.hasOwn(names,t.status)?t.status:'upcoming';
       const title=label(t.title).trim().slice(0,200);
       if(!title)throw Error('Every card needs a title.');
       const checklist=Array.isArray(t.checklist)?t.checklist.map(c=>({text:label(c.text).slice(0,250),done:!!c.done})):[];
-      return {id:crypto.randomUUID(),title,status,detail:label(t.detail).slice(0,8000),tag:label(t.tag).slice(0,35),
+      return {id:ids[i],...F.fromDraft(t,ids,i),title,status,detail:label(t.detail).slice(0,8000),tag:label(t.tag).slice(0,35),
         assignee:label(t.assignee).slice(0,60),due:/^\d{4}-\d\d-\d\d$/.test(t.due)?t.due:'',checklist,
         color:colors.includes(t.color)?t.color:colors[i%4],createdAt:now(),events:[{at:now(),text:'Created.'}]};
     });
     const p=await W.createFromDraft(name,{cards:draft,brief:label(brief).slice(0,8000)});
     await openProject(p.id);
   }
-  function planner(prompt=''){
-    window.BKPlanner.open({...api(),prompt,settings:W.settings,create:createFromDraft});
+  function planner(prompt='',file){
+    window.BKPlanner.open({...api(),prompt,file,settings:W.settings,create:createFromDraft});
   }
   function share(){return window.BKShare.open({...api(),cards:state.cards,selected:[...selected]})}
   function present(){X.present({...api(),cards:state.cards,selected,names,cleanImage})}
   function intro(){
-    const prompt=h('textarea','ex-one');prompt.rows=1;prompt.maxLength=8000;
-    prompt.placeholder=innerWidth<700?'Plan a coffee pop-up…':'I’m opening a coffee shop next month…';
+    const prompt=h('textarea','ex-one');prompt.rows=1;prompt.maxLength=100000;
+    prompt.placeholder=innerWidth<700?'Paste a brief or idea…':'Paste an assignment, hackathon brief or product idea…';
+    const file=h('input');file.type='file';file.hidden=true;file.accept='.txt,.pdf,.docx,.csv,.md,.jpg,.jpeg,.png,.webp';
+    file.onchange=()=>{const f=file.files[0];file.value='';if(f)planner('',f)};
+    prompt.ondragover=e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();e.stopPropagation()}};
+    prompt.ondrop=e=>{
+      if(!e.dataTransfer.files.length)return;
+      e.preventDefault();e.stopPropagation();
+      dropActive=false;prompt.closest('main')?.classList.remove('ex-drop');
+      if(e.dataTransfer.files.length!==1)return toast('Choose one brief at a time.',true);
+      planner('',e.dataTransfer.files[0]);
+    };
     prompt.setAttribute('aria-label','Describe your project');
     prompt.oninput=()=>{prompt.style.height='auto';prompt.style.height=Math.min(140,prompt.scrollHeight)+'px'};
     const start=button('Start planning','arrow-right',()=>planner(prompt.value.trim()),'ws-btn main');
@@ -537,12 +606,12 @@
     const blank=button('Start blank','plus',()=>projectForm(),'ws-btn ws-start');
     const hide=tool('Hide project prompt','x',()=>{promptBar.remove();root.classList.remove('has-preview')});
     return h('section','ex-intro',h('h1',null,'What are you working on?'),
-      h('div','ex-entry',icon('sparkles'),prompt,start),
-      h('div','ex-jump',blank,h('span',null,'or try the sample below'),hide));
+      h('div','ex-entry',tool('Upload brief','file-up',()=>file.click()),file,prompt,start),
+      h('div','ex-jump',...['Assignment','Hackathon','Startup launch'].map(key=>button(key,null,()=>planner(window.BKPlanner.examples[key]))),blank,hide));
   }
   function drawAlternate(){
     if(!alternate||alternate.hidden)return;
-    X.alternate({h,button,tool,icon,cards:state.cards,mode,edit:editor,names,move,create:d=>editor(null,'upcoming',null,d)},alternate);
+    F.render(api(),alternate);
   }
   function setMode(next){
     mode=next;
@@ -552,6 +621,7 @@
     }
     const listMode=mode==='today'||mode==='timeline';
     if(promptBar)promptBar.hidden=mode!=='board';
+    strip.hidden=mode!=='board';
     for(const b of tabs.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
     if(mode!=='canvas')view.setFree(false);
     root.querySelector('.ws-ideas').hidden=board.hidden=listMode;
@@ -676,6 +746,7 @@
     header.insertBefore(tabs,find);header.insertBefore(h('div','ws-spacer ex-space'),find);
     promptBar=sample?intro():null;
     if(promptBar)content.append(promptBar);
+    strip=h('nav','fn-tools');strip.setAttribute('aria-label','Project tools');content.append(strip);
     statusBar=h('div','ws-selection',h('span'),button('Ask AI','sparkles',assistant,'ws-btn main'),tool('Clear selection','x',()=>select([])));
     const context=h('select','ex-context');
     context.setAttribute('aria-label','Actions for selection');
@@ -686,7 +757,9 @@
     board=h('div','ws-board');content.append(ideas,board);root.append(statusBar);
     view=window.BKIdeas.mount(ideas,{
       edit:id=>editor(id), create:coords=>editor(null,'idea',coords), createShape, pickFiles,
-      download:X.download, move, commit, select:pick, icon,
+      download:X.download, move, commit, select:pick, icon,research:()=>research(),
+      rememberView:v=>{if(!sample)try{localStorage.setItem('bengkel.camera.'+project.id,JSON.stringify(v))}catch{}},
+      readView:()=>{if(!sample)try{return JSON.parse(localStorage.getItem('bengkel.camera.'+project.id))}catch{}},
     });
     alternate=h('section','ex-alt');alternate.hidden=true;content.append(alternate);
     paint();attachSorting();attachInput(content);
@@ -719,7 +792,13 @@
         sample=await W.previewSample();project=sample.project;state={cards:sample.cards,canvas:sample.canvas};render();
       }
     }else {sample=project=state=null;render();return}
-    if(kind==='canvas'||(kind==='p'&&parts[2]==='canvas'))setMode('canvas');
+    if(kind==='today'||kind==='timeline')setMode(kind);
+    else if(kind==='canvas'||(kind==='p'&&parts[2]==='canvas'))setMode('canvas');
+    else if(kind==='plan'){
+      const key=new Map([['assignment','Assignment'],['hackathon','Hackathon'],['startup','Startup launch']]).get(id);
+      planner(window.BKPlanner.examples[key]||'');
+    }
+    else if(kind==='live'&&id){history.replaceState(null,'',location.pathname);liveRoom(id)}
     else if(kind==='settings')W.settings();
     else if(kind==='map')await map();
     else if(kind==='p'&&parts[2]==='brain')notes();

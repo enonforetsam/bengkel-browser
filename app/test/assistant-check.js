@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
 const pageSource = read('app/src/index.html').replace(/<script[^>]*><\/script>/g, '')
-  .replace(/<link[^>]*(?:workspace|ideas|notes|planner|share|extras)\.css[^>]*>/g, '')
+  .replace(/<link[^>]*(?:workspace|ideas|notes|planner|share|extras|research|studio|live|finish)\.css[^>]*>/g, '')
   .replace('</body>', '<script src="secrets.js"></script><script src="chat.js"></script><script src="icons.js"></script><script src="assistant.js"></script></body>');
 const files = {
   '/': pageSource,

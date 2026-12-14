@@ -298,5 +298,5 @@
   .bki-chooser {top:100%;left:50%;transform:translateX(-50%);max-height:60dvh}
 }
 @media(max-width:480px){
-  .bki-free .bki-tools {display:grid;grid-template-columns:repeat(5,1fr);width:min(100%,300px);justify-items:center}
+  .bki-free .bki-tools {display:grid;grid-template-columns:repeat(6,1fr);width:min(100%,300px);justify-items:center}
 }

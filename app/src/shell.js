@@ -170,6 +170,10 @@
       while (ids.has(id)) id = newTaskId();
       ids.add(id);
       const t = { id, project: p.id, title, detail, status, color, tag, art: tag === 'Venue' ? 'bookshop' : title === 'Draw the window sign', checklist: [], createdAt: p.createdAt, events: [] };
+      if(title==='Draw the window sign')Object.assign(t,{required:true,minutes:30,nextStep:'Add the opening hours under the title, then check the lettering from outside.'});
+      if(title==='Print the counter menu')Object.assign(t,{required:true,minutes:15,nextStep:'Open the menu note and make a two-price A4 proof.'});
+      if(tag==='Supplies')Object.assign(t,{minutes:60});
+      if(tag==='Venue')Object.assign(t,{required:true,evidence:summary});
       taskLog(t, 'Created.');
       if (status === 'running' || status === 'built') { t.startedAt = nowIso(); taskLog(t, 'Moved to in progress.'); }
       if (status === 'built') { t.finishedAt = nowIso(); t.summary = summary; taskLog(t, 'Marked built.'); }
@@ -462,6 +466,11 @@
         remap.set(t.id, taskId);
         return { ...t, id: taskId, project: id };
       });
+      for (const t of tasks) {
+        if (Array.isArray(t.dependsOn)) t.dependsOn = t.dependsOn.map(k => remap.get(k)).filter(Boolean);
+        if (t.evidenceId) t.evidenceId = remap.get(t.evidenceId) || '';
+        if (t.quote?.sourceId) t.quote.sourceId = remap.get(t.quote.sourceId) || '';
+      }
       // Remap arrows as well as card IDs when a ZIP is restored beside its original.
       const p = { version: 1, ...meta, id, name, createdAt: meta.createdAt || nowIso(), tasks, canvas: canvasData(meta.canvas, remap) };
       delete p.removed;

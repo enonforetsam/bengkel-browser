@@ -123,6 +123,7 @@
     addTool('shapes', 'shapes', 'Shapes and text');
     addTool('image', 'image', 'Add image');
     addTool('file', 'paperclip', 'Add file');
+    if(api.research){addTool('research','book-open','Open research library');controls.research.classList.add('bki-insert')}
     addTool('connect', 'move-up-right', 'Connect ideas');
     addTool('pen', 'pencil', 'Draw');
     addTool('erase', 'eraser', 'Erase drawings and connections');
@@ -208,6 +209,13 @@
       autoFit = true;
       setMode('select');
       resize();
+      if(freeMode){
+        const camera=api.readView?.();
+        if(camera&&[camera.x,camera.y,camera.zoom].every(Number.isFinite)&&camera.zoom>=.12&&camera.zoom<=3){
+          zoom=camera.zoom;tx=area.clientWidth/2-camera.x*zoom;ty=area.clientHeight/2-camera.y*zoom;
+          autoFit=false;applyView();
+        }
+      }
     }
     function reveal(target) {
       if (!freeMode || !target || !area.contains(target)) return;
@@ -238,6 +246,7 @@
       world.style.transform = list ? '' : 'translate(' + tx + 'px,' + ty + 'px) scale(' + zoom + ')';
       if (freeMode) {
         // Keep dots attached to the document while changing their density at distant zoom levels.
+        if(!autoFit&&area.clientWidth)api.rememberView?.({x:(area.clientWidth/2-tx)/zoom,y:(area.clientHeight/2-ty)/zoom,zoom});
         const grid = 20 * zoom * 2 ** Math.ceil(Math.log2(.55 / zoom));
         area.style.setProperty('--grid-step', grid + 'px');
         area.style.setProperty('--grid-origin', tx + 'px ' + ty + 'px');
@@ -305,6 +314,7 @@
     }
     function tool(key) {
       if (action || busy) return;
+      if (key === 'research') return api.research();
       if (key === 'shapes') {
         if (!chooser.hidden) return closeChooser();
         setMode('select');
@@ -320,7 +330,7 @@
         else api.pickFiles(key);
         return;
       }
-      if (key === 'fit') { fit(true); if (freeMode) autoFit = false; return; }
+      if (key === 'fit') { fit(true); if (freeMode) { autoFit = false; applyView(); } return; }
       if (key === 'in' || key === 'out') return scale(key === 'in' ? 1.25 : .8);
       if (key === 'expand') {
         full = !full;

@@ -4,6 +4,7 @@ const path = require('node:path');
 const checks = [
   'workspace-data', 'sample-check', 'ideas-check', 'canvas-tools-check', 'browser-check',
   'planner-check', 'assistant-check', 'notes-check', 'share-check',
+  'brief-check', 'finish-check', 'studio-check', 'research-check', 'live-check',
 ];
 for (const name of checks) {
   console.log('Running', name);

@@ -2,6 +2,30 @@
 
 [Open Bengkel](https://bengkel.io/app/) without an account or installation. Describe a goal or paste a list or chat, choose **Start planning**, then **Preview plan**. Local planning uses templates and text parsing. Adjust the proposed cards before **Create project**. You can also **Start blank** or explore Kopi Club. The sample saves on first edit.
 
+## Plan and finish a project
+
+Try an [assignment](https://bengkel.io/app/#/plan/assignment), [hackathon entry](https://bengkel.io/app/#/plan/hackathon) or [startup launch](https://bengkel.io/app/#/plan/startup). These open editable previews. If your workspace already contains a project, open **More options → Plan a project**.
+
+1. Paste a brief or selected messages, or use **Upload brief** on the first screen or **Import brief** in the planner. The local planner recognises common English and Malay phrases, owners, times and deliverables. Confirm dates, requirements and assignments against the original instructions. An inferred speaker or weekday can be wrong. Times use the device’s local time zone.
+2. Review required and suggested cards, estimates, dependencies, and proposed work dates. A work date is a session you can move independently of the due date. A long document needs a shorter excerpt. Only the text you keep becomes part of the plan.
+3. Choose **Today** and tell Bengkel how long you have. Open the next card or focus on another unblocked task. Set **Next time** in the card’s schedule section to leave yourself a reminder. Panning and zooming a saved canvas also preserves your position on this device.
+4. Open **Timeline** to see sessions and deadlines across projects. Set your daily capacity in minutes. Estimates count on the work date or, for unscheduled work, the due date. Unestimated tasks need manual judgement. Defer optional tasks or move sessions. The calendar download contains project names and task titles, uses floating local times, and does not update automatically.
+5. Use **Final checks** to pin the real requirements. Finish prerequisites, complete checklist items and attach evidence, such as an image, result, link or a related card. Enter the reviewer’s name or initials when you have verified the work. A file by itself says nothing about its quality. Submit through the official channel before marking it submitted locally. A changed deliverable or replaced evidence needs another review.
+6. Select cards and use **Present cards → Rehearse** for a timed run. The timer starts from slide one. After the project, **More options → Clean template** creates a new board with generic milestone names and editable questions. Check the new text before sharing. Use a ZIP to preserve scheduling and dependency fields in a private copy.
+
+## Read, build and share
+
+- **Research** opens a local library. Read a document, select a passage, save a linked quote, and check the page and source details. Add book and website details manually. Review the bibliography against the style your course requires. No automatic citation verification is performed.
+- **Builder** helps prioritise an MVP, capture interviews and bug reports, make a decision or task, and prepare launch checks. **Handoff** prepares a message, GitHub issue, coding brief or release notes. Review the selected text before copying it into another tool. Bengkel never sends a message or opens an issue on your behalf.
+- **Portfolio** prepares a Markdown or offline HTML case study. Pick the cards, evidence and images you want to include. Check the preview for personal data and confidential screenshots. Keep draft text you need by exporting it before closing.
+- The document tools load on demand from the same host. A temporary planner import can be up to 12 MiB. PDF intake supports up to 120 pages and up to 12 scanned pages. The local recognition models are English and Malay. Check the transcription, especially names and numbers. Library attachments use the 2 MiB limit. The bundled PDF.js, Tesseract and model [notices](vendor/research/NOTICES.txt) cover third-party code and assets.
+
+## Work together live
+
+For a two-person review, choose **Share → Start live session**. Pick the titles and stages your partner may see. Use a private channel to send the invitation. Your partner opens it and chooses **Create reply**. Paste their reply code and choose **Connect**. Keep both tabs open. The guest can change shared titles and stages and add cards. A guest can save a separate project. The host reviews and applies changes explicitly.
+
+A direct WebRTC session works best on the same network. Both partners may choose Cloudflare STUN to try other networks. It sees their IP addresses, and connection codes can reveal network addresses. Only exchange codes with a trusted partner. Some networks block direct peers. Bengkel runs no relay or account service. If a connection fails, share a snapshot. Live sessions exclude notes, attachments, provider keys and other card fields. Anything typed into a shared title is visible to the other person.
+
 ## Work with cards
 
 - **Board** keeps ideas above To do, Doing and Done. Drag between them or tap **Make task**. On **Canvas**, drag empty space to pan, zoom, connect notes or draw. Move all three lanes together using the **Task board** grip. **Fit all** brings the whole project into view.
@@ -21,7 +45,7 @@ Add up to ten files at once. PNG, JPEG and WebP images up to 12 MB are resized l
 
 ## Share selected cards
 
-Choose **Share** and check the preview. **View only** opens a read-only snapshot. **Template** lets recipients **Save a copy** as a separate editable project. Later changes do not sync. Bengkel has no real-time collaboration service.
+Choose **Share** and check the preview. **View only** opens a read-only snapshot. **Template** lets recipients **Save a copy** as a separate editable project. Later changes do not sync between snapshots. Use the separate live session option for a temporary shared board.
 
 Links contain the checked titles, stages and labels. Card notes and checklists are optional. The project name, project notes, drawings, files, images, dates and assignee fields stay out. Text you include can still contain names or URLs. Anyone with the link can read and copy its contents. **You cannot revoke a link.** The snapshot is compressed into the URL fragment. Links are limited to 60 cards, 64 KiB before compression and 8,000 URL characters. If a link is too long, share fewer cards or omit the notes.
 
@@ -43,7 +67,7 @@ The key stays in memory by default. Choosing to remember it stores it unencrypte
 
 ## Build
 
-Run `node app/build.js` from the repository root to generate `app/dist/` with no dependencies. Run `npm start` to build and serve the app locally.
+Run `node app/build.js` from the repository root to generate `app/dist/` without installing packages. The optional document readers and models are included under their own licenses. Run `npm start` to build and serve the app locally.
 
 The browser entry point is `src/workspace.js`. It coordinates the canvas, date views, notes, planner, assistant and sharing. The storage and backup functions in `src/shell.js` use the adapters in `src/lib/`. The browser build uses the theme, fonts and map from [web](../web/). It also includes the [shophouse artwork](../site/art/bookshop.svg) and wraps the [secret scanner](../src/core/secrets.js) for the browser.
 
@@ -62,4 +86,9 @@ node app/test/planner-check.js
 node app/test/assistant-check.js
 node app/test/notes-check.js
 node app/test/share-check.js
+node app/test/brief-check.js
+node app/test/finish-check.js
+node app/test/studio-check.js
+node app/test/research-check.js
+node app/test/live-check.js
 ```

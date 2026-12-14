@@ -32,46 +32,12 @@ window.BKExtras=(()=>{
   };
   function summary({h,icon},t){
     const today=dateKey(),url=link(t.url),items=[];
-    if(t.due)items.push(h('span',t.due<today&&t.status!=='built'?'late':'',icon('calendar-days'),t.due===today?'Today':dateLabel(t.due)));
+    if(t.required)items.push(h('span','',icon(t.checkedAt?'circle-check':'list-checks'),t.checkedAt?'Checked':'Required'));
+    if(t.due)items.push(h('span',t.due<today&&t.status!=='built'?'late':'',icon('calendar-days'),(t.due===today?'Today':dateLabel(t.due))+(t.dueTime?' · '+t.dueTime:'')));
     if(t.assignee)items.push(h('span','',icon('user-round'),t.assignee));
     if(url)items.push(h('span','',icon('link-2'),url.hostname));
     if(t.attachment?.name)items.push(h('span','',icon('paperclip'),t.attachment.name));
     return items.length?h('div','ex-facts',items):null;
-  }
-  function alternate({h,button,tool,icon,cards,mode,edit,names,move,create},surface){
-    const today=dateKey(),focus=mode==='today';
-    const open=cards.filter(c=>c.status!=='built'&&c.status!=='idea');
-    const due=open.filter(c=>c.due&&c.due<=today);
-    const doing=open.filter(c=>c.status==='running'&&(!c.due||c.due>today));
-    const pending=open.filter(c=>c.status==='upcoming'&&!c.due);
-    const head=h('header','ex-top',h('div','',h('h1',null,focus?'Today':'Timeline'),h('p','ws-hint',
-      focus?dateLabel(today,true)+' · '+due.length+' due or overdue':'Tasks by due date, including completed work.')),button('Add task','plus',()=>create(focus?today:''),'ws-btn outline'));
-    surface.replaceChildren(head);
-    function section(title,items){
-      if(!items.length)return;
-      const rows=h('section','ex-rows',h('h2','',title,h('span','ws-count',items.length)));
-      for(const card of items){
-        const finished=card.status==='built';
-        const b=tool((finished?'Reopen ':'Complete ')+card.title,finished?'circle-check':'circle-dashed',()=>move(card.id,finished?'upcoming':'built'));
-        const item=button('',null,()=>edit(card.id),'ex-name');
-        item.append(h('span','',card.title),summary({h,icon},card)||'',h('small','',names[card.status]));
-        rows.append(h('div','ex-line '+(finished?'ex-done':''),b,item));
-      }
-      surface.append(rows);
-    }
-    if(focus){
-      if(!due.length&&!doing.length)surface.append(h('p','ex-free',icon('check-check'),'Nothing due today. Start a task or set a due date on any card.'));
-      section('Overdue',due.filter(c=>c.due<today).sort((a,b)=>a.due.localeCompare(b.due)));
-      section('Due today',due.filter(c=>c.due===today));
-      section('In progress',doing);
-      section('Ready to start',pending);
-    }else{
-      const tasks=cards.filter(c=>c.status!=='idea');
-      const dates=[...new Set(tasks.map(c=>c.due).filter(Boolean))].sort();
-      if(!dates.length)surface.append(h('p','ex-free',icon('calendar-days'),'Open a task and choose a due date to place it on the timeline.'));
-      for(const d of dates)section((d===today?'Today · ':'')+dateLabel(d,true),tasks.filter(c=>c.due===d));
-      section('No due date',tasks.filter(c=>!c.due));
-    }
   }
   function present({modal,button,tool,h,project,cards,selected,names,cleanImage}){
     const deck=selected.length?cards.filter(t=>selected.includes(t.id)):cards;
@@ -91,11 +57,31 @@ window.BKExtras=(()=>{
       if(Array.isArray(c.checklist))for(const item of c.checklist)content.append(h('div','ex-step',(item.done?'✓ ':'○ ')+item.text));
       m.body.replaceChildren(content);m.body.scrollTop=0;
     }
-    m.footer.append(count,prev,next,button('End presentation',null,m.close,'ws-btn outline'));
+    const limit=h('select','ws-input');
+    limit.setAttribute('aria-label','Rehearsal length');
+    for(const n of [1,2,3,5,10,15,20])limit.add(new Option(n+' min',n,false,n===2));
+    const elapsed=h('output');
+    let end=0,timer;
+    function tick(){
+      const left=Math.ceil((end-Date.now())/1000);
+      const n=Math.abs(left);
+      elapsed.textContent=(left<0?'+':'')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+      elapsed.classList.toggle('fn-alert',left<0);
+    }
+    const run=button('Rehearse',null,()=>{
+      if(timer){
+        clearInterval(timer);timer=null;limit.disabled=false;run.textContent='Rehearse';return;
+      }
+      end=Date.now()+Number(limit.value)*60000;
+      limit.disabled=true;run.textContent='Stop';timer=setInterval(tick,250);tick();show(0);
+    },'ws-btn outline');
+    m.d.addEventListener('close',()=>clearInterval(timer),{once:true});
+    m.footer.append(h('div','fn-timer',limit,run,elapsed),count,prev,next,button('End presentation',null,m.close,'ws-btn outline'));
     m.d.onkeydown=e=>{
+      if(e.target===limit)return;
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1))}
     };
     show(0);m.show(next.disabled?null:next);
   }
-  return {accept,link,read,download,summary,alternate,present};
+  return {accept,link,read,download,summary,dateKey,dateLabel,present};
 })();
