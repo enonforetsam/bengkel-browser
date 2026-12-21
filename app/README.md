@@ -1,4 +1,6 @@
-# Bengkel in the browser
+# Bengkel Browser user guide
+
+[Bengkel Browser](../README.md) · [Planning](#plan-and-finish-a-project) · [Canvas](#work-on-the-canvas) · [Sharing](#share-selected-cards) · [Backups](#saving-and-backups) · [Setup](../docs/setup.md)
 
 [Open Bengkel](https://bengkel.io/app/) without an account or installation. Describe a goal or paste a list or chat, choose **Start planning**, then **Preview plan**. Local planning uses templates and text parsing. Adjust the proposed cards before **Create project**. You can also **Start blank** or explore Kopi Club. The sample saves on first edit.
 
