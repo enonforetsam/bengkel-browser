@@ -4,7 +4,7 @@ Bengkel Browser is the classic local-first project planner. Sketch an idea, conn
 
 [Open the canvas](https://bengkel.io/app/#/canvas) · [User guide](app/README.md) · [MIT license](LICENSE)
 
-> **Looking for the workshop?** The command centres, widgets and starter kits that were bundled here now live in the separate [Bengkel workspace](https://github.com/enonforetsam/bengkel-os). [Download the standalone workshop](https://github.com/enonforetsam/bengkel-os/raw/refs/heads/main/Bengkel.html) and open the HTML file in your browser.
+> **Looking for the workshop?** The command centres, widgets and starter kits that were bundled here now live in the separate [Bengkel workspace](https://github.com/enonforetsam/bengkel). [Download the standalone workshop](https://github.com/enonforetsam/bengkel/raw/refs/heads/main/Bengkel.html) and open the HTML file in your browser.
 
 ![The Kopi Club project in Bengkel, with three notes above the task board and drawing tools on the left](docs/kopi-club.png)
 
