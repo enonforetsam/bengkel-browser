@@ -1,0 +1,676 @@
+{
+  "example": {
+    "format": "bengkel.kit/1",
+    "name": "Shop & social",
+    "panels": [
+      [
+        "pos",
+        "social"
+      ],
+      [
+        "sales",
+        "stock",
+        "leads"
+      ],
+      [
+        "receipts"
+      ]
+    ],
+    "actions": [
+      {
+        "label": "Draft a product post",
+        "source": "social-posts",
+        "field": "Instagram",
+        "note": "What is new?\nWhen is it available?\nPrice and pickup details\nPhoto checklist"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "key": "pos",
+      "title": "Point of sale",
+      "sources": [
+        "checkout"
+      ]
+    },
+    {
+      "key": "sales",
+      "title": "Today’s sales",
+      "sources": [
+        "checkout"
+      ]
+    },
+    {
+      "key": "stock",
+      "title": "Low stock",
+      "sources": [
+        "inventory"
+      ]
+    },
+    {
+      "key": "receipts",
+      "title": "Recent sales",
+      "sources": [
+        "checkout"
+      ]
+    },
+    {
+      "key": "social",
+      "title": "Social calendar",
+      "sources": [
+        "social-posts"
+      ]
+    },
+    {
+      "key": "campaign",
+      "title": "Marketing campaigns",
+      "sources": [
+        "campaigns"
+      ]
+    },
+    {
+      "key": "leads",
+      "title": "Leads",
+      "sources": [
+        "pipeline",
+        "campaigns"
+      ]
+    },
+    {
+      "key": "brand",
+      "title": "Brand library",
+      "sources": [
+        "brand-assets"
+      ]
+    },
+    {
+      "key": "funnel",
+      "title": "Campaign results",
+      "sources": [
+        "spend",
+        "campaigns"
+      ]
+    },
+    {
+      "key": "research",
+      "title": "Market research",
+      "sources": [
+        "research"
+      ]
+    },
+    {
+      "key": "orders",
+      "title": "Dispatch schedule",
+      "sources": [
+        "dispatch"
+      ]
+    },
+    {
+      "key": "batches",
+      "title": "Production",
+      "sources": [
+        "production"
+      ]
+    },
+    {
+      "key": "supplies",
+      "title": "Materials needed",
+      "sources": [
+        "purchasing"
+      ]
+    },
+    {
+      "key": "dues",
+      "title": "Balances due",
+      "sources": [
+        "balances"
+      ]
+    },
+    {
+      "key": "proofs",
+      "title": "Client approvals",
+      "sources": [
+        "approvals"
+      ]
+    },
+    {
+      "key": "scope",
+      "title": "Scope changes",
+      "sources": [
+        "scope"
+      ]
+    },
+    {
+      "key": "balance",
+      "title": "Outstanding",
+      "sources": [
+        "invoices"
+      ]
+    },
+    {
+      "key": "hours",
+      "title": "Retainer hours",
+      "sources": [
+        "retainers"
+      ]
+    },
+    {
+      "key": "study",
+      "title": "Study week",
+      "sources": [
+        "assignments",
+        "revision"
+      ]
+    },
+    {
+      "key": "reading",
+      "title": "Reading list",
+      "sources": [
+        "sources"
+      ]
+    },
+    {
+      "key": "due",
+      "title": "Assignment check",
+      "sources": [
+        "assignments"
+      ]
+    },
+    {
+      "key": "revision",
+      "title": "Practice again",
+      "sources": [
+        "revision"
+      ]
+    },
+    {
+      "key": "classroom",
+      "title": "Lesson timeline",
+      "sources": [
+        "lessons"
+      ]
+    },
+    {
+      "key": "handouts",
+      "title": "Learner handout",
+      "sources": [
+        "resources"
+      ]
+    },
+    {
+      "key": "assessment",
+      "title": "Needs review",
+      "sources": [
+        "assessment"
+      ]
+    },
+    {
+      "key": "catchup",
+      "title": "Catch-up packs",
+      "sources": [
+        "attendance"
+      ]
+    },
+    {
+      "key": "timetable",
+      "title": "My study & tutoring week",
+      "sources": [
+        "availability",
+        "sessions",
+        "self-study"
+      ]
+    },
+    {
+      "key": "lesson",
+      "title": "Next lesson",
+      "sources": [
+        "sessions"
+      ]
+    },
+    {
+      "key": "availability",
+      "title": "Available slots",
+      "sources": [
+        "availability",
+        "sessions"
+      ]
+    },
+    {
+      "key": "fees",
+      "title": "Session fees",
+      "sources": [
+        "fees"
+      ]
+    },
+    {
+      "key": "review",
+      "title": "Change review",
+      "sources": [
+        "runs"
+      ]
+    },
+    {
+      "key": "tests",
+      "title": "Release checks",
+      "sources": [
+        "releases"
+      ]
+    },
+    {
+      "key": "requests",
+      "title": "Feature queue",
+      "sources": [
+        "features",
+        "feedback"
+      ]
+    },
+    {
+      "key": "usage",
+      "title": "Model usage",
+      "sources": [
+        "usage"
+      ]
+    },
+    {
+      "key": "next",
+      "title": "Up next",
+      "sources": []
+    },
+    {
+      "key": "week",
+      "title": "This week",
+      "sources": []
+    },
+    {
+      "key": "tasks",
+      "title": "Custom task list",
+      "sources": []
+    },
+    {
+      "key": "tasks-checkout",
+      "title": "Checkout & POS · tasks",
+      "sources": [
+        "checkout"
+      ]
+    },
+    {
+      "key": "tasks-inventory",
+      "title": "Stock & suppliers · tasks",
+      "sources": [
+        "inventory"
+      ]
+    },
+    {
+      "key": "tasks-reconciliation",
+      "title": "Close the till · tasks",
+      "sources": [
+        "reconciliation"
+      ]
+    },
+    {
+      "key": "tasks-returns",
+      "title": "Returns · tasks",
+      "sources": [
+        "returns"
+      ]
+    },
+    {
+      "key": "tasks-expiry",
+      "title": "Expiry checks · tasks",
+      "sources": [
+        "expiry"
+      ]
+    },
+    {
+      "key": "tasks-loyalty",
+      "title": "Loyalty · tasks",
+      "sources": [
+        "loyalty"
+      ]
+    },
+    {
+      "key": "tasks-campaigns",
+      "title": "Marketing campaigns · tasks",
+      "sources": [
+        "campaigns"
+      ]
+    },
+    {
+      "key": "tasks-social-posts",
+      "title": "Social calendar · tasks",
+      "sources": [
+        "social-posts"
+      ]
+    },
+    {
+      "key": "tasks-pipeline",
+      "title": "Sales pipeline · tasks",
+      "sources": [
+        "pipeline"
+      ]
+    },
+    {
+      "key": "tasks-research",
+      "title": "Market research · tasks",
+      "sources": [
+        "research"
+      ]
+    },
+    {
+      "key": "tasks-brand-assets",
+      "title": "Brand library · tasks",
+      "sources": [
+        "brand-assets"
+      ]
+    },
+    {
+      "key": "tasks-spend",
+      "title": "Budget & results · tasks",
+      "sources": [
+        "spend"
+      ]
+    },
+    {
+      "key": "tasks-dispatch",
+      "title": "Orders & delivery · tasks",
+      "sources": [
+        "dispatch"
+      ]
+    },
+    {
+      "key": "tasks-production",
+      "title": "Production · tasks",
+      "sources": [
+        "production"
+      ]
+    },
+    {
+      "key": "tasks-balances",
+      "title": "Cash due · tasks",
+      "sources": [
+        "balances"
+      ]
+    },
+    {
+      "key": "tasks-purchasing",
+      "title": "Purchasing · tasks",
+      "sources": [
+        "purchasing"
+      ]
+    },
+    {
+      "key": "tasks-rota",
+      "title": "Staff rota · tasks",
+      "sources": [
+        "rota"
+      ]
+    },
+    {
+      "key": "tasks-quality",
+      "title": "Quality checks · tasks",
+      "sources": [
+        "quality"
+      ]
+    },
+    {
+      "key": "tasks-quotes",
+      "title": "Briefs & quotes · tasks",
+      "sources": [
+        "quotes"
+      ]
+    },
+    {
+      "key": "tasks-approvals",
+      "title": "Client approvals · tasks",
+      "sources": [
+        "approvals"
+      ]
+    },
+    {
+      "key": "tasks-invoices",
+      "title": "Invoices · tasks",
+      "sources": [
+        "invoices"
+      ]
+    },
+    {
+      "key": "tasks-scope",
+      "title": "Time & scope · tasks",
+      "sources": [
+        "scope"
+      ]
+    },
+    {
+      "key": "tasks-retainers",
+      "title": "Retainers · tasks",
+      "sources": [
+        "retainers"
+      ]
+    },
+    {
+      "key": "tasks-portfolio",
+      "title": "Portfolio · tasks",
+      "sources": [
+        "portfolio"
+      ]
+    },
+    {
+      "key": "tasks-assignments",
+      "title": "Assignments · tasks",
+      "sources": [
+        "assignments"
+      ]
+    },
+    {
+      "key": "tasks-sources",
+      "title": "Source library · tasks",
+      "sources": [
+        "sources"
+      ]
+    },
+    {
+      "key": "tasks-revision",
+      "title": "Revision queue · tasks",
+      "sources": [
+        "revision"
+      ]
+    },
+    {
+      "key": "tasks-lectures",
+      "title": "Lecture notes · tasks",
+      "sources": [
+        "lectures"
+      ]
+    },
+    {
+      "key": "tasks-teams",
+      "title": "Group work · tasks",
+      "sources": [
+        "teams"
+      ]
+    },
+    {
+      "key": "tasks-exams",
+      "title": "Exam planner · tasks",
+      "sources": [
+        "exams"
+      ]
+    },
+    {
+      "key": "tasks-lessons",
+      "title": "Class timetable · tasks",
+      "sources": [
+        "lessons"
+      ]
+    },
+    {
+      "key": "tasks-resources",
+      "title": "Resource library · tasks",
+      "sources": [
+        "resources"
+      ]
+    },
+    {
+      "key": "tasks-assessment",
+      "title": "Assessment · tasks",
+      "sources": [
+        "assessment"
+      ]
+    },
+    {
+      "key": "tasks-attendance",
+      "title": "Attendance · tasks",
+      "sources": [
+        "attendance"
+      ]
+    },
+    {
+      "key": "tasks-families",
+      "title": "Family updates · tasks",
+      "sources": [
+        "families"
+      ]
+    },
+    {
+      "key": "tasks-objectives",
+      "title": "Learning objectives · tasks",
+      "sources": [
+        "objectives"
+      ]
+    },
+    {
+      "key": "tasks-availability",
+      "title": "Availability · tasks",
+      "sources": [
+        "availability"
+      ]
+    },
+    {
+      "key": "tasks-sessions",
+      "title": "Session planner · tasks",
+      "sources": [
+        "sessions"
+      ]
+    },
+    {
+      "key": "tasks-progress",
+      "title": "Learner progress · tasks",
+      "sources": [
+        "progress"
+      ]
+    },
+    {
+      "key": "tasks-self-study",
+      "title": "Personal revision · tasks",
+      "sources": [
+        "self-study"
+      ]
+    },
+    {
+      "key": "tasks-worksheets",
+      "title": "Worksheet kits · tasks",
+      "sources": [
+        "worksheets"
+      ]
+    },
+    {
+      "key": "tasks-fees",
+      "title": "Session fees · tasks",
+      "sources": [
+        "fees"
+      ]
+    },
+    {
+      "key": "tasks-features",
+      "title": "Feature briefs · tasks",
+      "sources": [
+        "features"
+      ]
+    },
+    {
+      "key": "tasks-runs",
+      "title": "Agent runs · tasks",
+      "sources": [
+        "runs"
+      ]
+    },
+    {
+      "key": "tasks-releases",
+      "title": "Tests & releases · tasks",
+      "sources": [
+        "releases"
+      ]
+    },
+    {
+      "key": "tasks-feedback",
+      "title": "Feedback · tasks",
+      "sources": [
+        "feedback"
+      ]
+    },
+    {
+      "key": "tasks-usage",
+      "title": "Model usage · tasks",
+      "sources": [
+        "usage"
+      ]
+    },
+    {
+      "key": "tasks-decisions",
+      "title": "Decision log · tasks",
+      "sources": [
+        "decisions"
+      ]
+    }
+  ],
+  "modules": [
+    "checkout",
+    "inventory",
+    "reconciliation",
+    "returns",
+    "expiry",
+    "loyalty",
+    "campaigns",
+    "social-posts",
+    "pipeline",
+    "research",
+    "brand-assets",
+    "spend",
+    "dispatch",
+    "production",
+    "balances",
+    "purchasing",
+    "rota",
+    "quality",
+    "quotes",
+    "approvals",
+    "invoices",
+    "scope",
+    "retainers",
+    "portfolio",
+    "assignments",
+    "sources",
+    "revision",
+    "lectures",
+    "teams",
+    "exams",
+    "lessons",
+    "resources",
+    "assessment",
+    "attendance",
+    "families",
+    "objectives",
+    "availability",
+    "sessions",
+    "progress",
+    "self-study",
+    "worksheets",
+    "fees",
+    "features",
+    "runs",
+    "releases",
+    "feedback",
+    "usage",
+    "decisions"
+  ]
+}

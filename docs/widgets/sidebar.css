@@ -1,0 +1,53 @@
+/* One handle per movable row. Labels, emoji buttons and disclosure controls
+   keep their own hit areas. Drag feedback never changes the row geometry. */
+#cc-modules .pg-row{position:relative;user-select:none;-webkit-user-select:none}
+#cc-modules .pg-row img{-webkit-user-drag:none}
+#cc-modules .pg-row:has([data-rail-grip]) .entry{cursor:grab}
+#cc-modules [data-rail-grip]{
+  padding:0;width:26px;min-height:34px;flex:none;cursor:grab;color:var(--sub);
+  background:none;touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none
+}
+#cc-modules [data-rail-grip] .symbol{width:18px;height:18px;stroke-width:3.4}
+#cc-modules [data-rail-grip]:is(:hover,:focus-visible){color:var(--deep);background:var(--paper)}
+@media(min-width:901px) and (hover:hover) and (pointer:fine){
+  #cc-modules .pg-row:not(:hover,:focus-within) [data-rail-grip]{opacity:0}
+  #cc-modules .pg-row:has([aria-pressed=true]):not(:hover,:focus-within) [data-rail-grip]{opacity:.55}
+}
+@media(pointer:coarse),(max-width:900px){
+  #cc-modules [data-rail-grip]{width:44px;min-height:44px}
+  #cc-modules .pg-row{margin-inline-start:calc(var(--pg-depth) * 8px)}
+}
+#bk-centre #cc-modules.rail-dragging,#bk-centre #cc-modules.rail-dragging *{cursor:grabbing;user-select:none}
+#cc-modules .rail-origin{opacity:.42}
+#bk-centre #cc-modules [data-rail-drop=inside]{
+  background:var(--soft);outline:2px solid var(--primary);outline-offset:-2px;color:var(--deep);border-radius:var(--sm)
+}
+#cc-modules [data-rail-drop=before]::before,#cc-modules [data-rail-drop=after]::after{
+  content:"";position:absolute;right:0;left:2px;height:3px;background:var(--primary);
+  border-radius:4px;z-index:2;pointer-events:none
+}
+#cc-modules [data-rail-drop=before]::before{top:-1px}
+#cc-modules [data-rail-drop=after]::after{bottom:-1px}
+.rail-preview{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;position:fixed;z-index:5000;
+  pointer-events:none;width:min(210px,90vw);background:var(--paper);color:var(--ink);
+  border:var(--wh-frame,var(--edge));border-radius:var(--sm);box-shadow:var(--wh-menu-shadow)
+}
+.rail-preview>div{min-width:0;display:grid;gap:2px}
+.rail-preview :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-preview b{font-size:var(--small)}
+.rail-preview small{font-size:var(--tiny);color:var(--deep)}
+.rail-preview>:is(img,svg){flex:none;width:22px;height:22px;color:var(--primary)}
+.rail-preview.rail-invalid small{color:var(--sub)}
+.rail-options{display:grid;gap:var(--s4);min-width:0}
+.rail-options label{min-width:0}
+#cc-dialog .rail-options .rail-steps{display:flex;flex-wrap:wrap;gap:var(--s2)}
+#cc-dialog .rail-steps button{flex:1 0 auto;padding-inline:var(--s2);max-width:100%}
+#cc-dialog .rail-options select{min-width:0;max-width:100%}
+.rail-options .actions:last-child{justify-content:flex-end}
+#cc-modules .pg-row:is([data-rail-drop=inside]) .entry{background:none}
+@media(forced-colors:active){
+  #cc-modules [data-rail-drop=inside]{outline:2px solid Highlight}
+  #cc-modules [data-rail-drop=before]::before,#cc-modules [data-rail-drop=after]::after{border-top:3px solid Highlight}
+}

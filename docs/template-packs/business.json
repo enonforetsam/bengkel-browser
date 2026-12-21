@@ -1,0 +1,915 @@
+{
+  "entrepreneur": {
+    "name": "Founder HQ",
+    "pitch": "Plan a campaign, follow up with leads and check the cost per sample request.",
+    "templates": [
+      {
+        "title": "Campaign brief",
+        "module": "campaigns",
+        "outcome": "Set one offer to test and decide what would make it worth repeating.",
+        "fields": [
+          [
+            "Campaign",
+            "Kopi Club weekly trial"
+          ],
+          [
+            "Audience",
+            "Independent cafés in Petaling Jaya"
+          ],
+          [
+            "Customer need",
+            "Limited storage behind the counter"
+          ],
+          [
+            "Offer",
+            "Six packs of coffee delivered weekly"
+          ],
+          [
+            "Test period",
+            "First two weeks of January"
+          ],
+          [
+            "Target",
+            "Four sample requests from 12 café visits"
+          ]
+        ],
+        "steps": [
+          "Link the customer notes behind the offer.",
+          "Choose one part of the offer to vary.",
+          "Set a review date and a target for the test."
+        ]
+      },
+      {
+        "title": "Social post draft",
+        "module": "social-posts",
+        "outcome": "Prepare one post for review with its copy, artwork and proposed date.",
+        "fields": [
+          [
+            "Campaign",
+            "Kopi Club weekly trial"
+          ],
+          [
+            "Channel and format",
+            "Instagram Reel"
+          ],
+          [
+            "Opening line",
+            "Short on shelf space at your café?"
+          ],
+          [
+            "Visual",
+            "Six packs on a single café shelf"
+          ],
+          [
+            "Call to action",
+            "Message us to request a tasting box."
+          ],
+          [
+            "Proposed slot",
+            "Friday at 10 am, pending review"
+          ]
+        ],
+        "steps": [
+          "Match the caption to the current offer.",
+          "Check permission for every photo or clip.",
+          "Suggest a posting date for the reviewer."
+        ]
+      },
+      {
+        "title": "Trial follow-up",
+        "module": "pipeline",
+        "outcome": "Turn an enquiry into a dated follow-up linked to the original request.",
+        "fields": [
+          [
+            "Lead reference",
+            "Café 04",
+            true
+          ],
+          [
+            "Source",
+            "Kopi Club tasting in PJ",
+            true
+          ],
+          [
+            "Current stage",
+            "Sample requested",
+            true
+          ],
+          [
+            "Request",
+            "Six-pack box for a staff tasting"
+          ],
+          [
+            "Question to resolve",
+            "Which morning suits the café?"
+          ],
+          [
+            "Next review",
+            "Sales lead, Tuesday at 10 am",
+            true
+          ]
+        ],
+        "steps": [
+          "Check the lead list for the same enquiry.",
+          "Record what the café actually requested.",
+          "Draft one question and set a follow-up date."
+        ]
+      },
+      {
+        "title": "Customer interview notes",
+        "module": "research",
+        "outcome": "Separate what customers said from the idea you want to test next.",
+        "fields": [
+          [
+            "Research question",
+            "What limits the size of a coffee order?"
+          ],
+          [
+            "Source",
+            "Café visits, notes 01 to 05",
+            true
+          ],
+          [
+            "Observation",
+            "Three owners mentioned limited shelf space."
+          ],
+          [
+            "Working assumption",
+            "Smaller deliveries may free up space.",
+            true
+          ],
+          [
+            "Next test",
+            "Compare weekly and monthly pack sizes."
+          ]
+        ],
+        "steps": [
+          "Record the question and the source of each note.",
+          "Count how often the same issue came up.",
+          "Link one finding to a test and keep raw notes private."
+        ]
+      },
+      {
+        "title": "Brand asset record",
+        "module": "brand-assets",
+        "outcome": "Identify the right file, wording and usage permissions for a campaign.",
+        "fields": [
+          [
+            "Asset",
+            "Kopi Club tasting box artwork"
+          ],
+          [
+            "Current file",
+            "tasting-box-v3.svg"
+          ],
+          [
+            "Approved line",
+            "Fresh coffee, one week at a time."
+          ],
+          [
+            "Permitted use",
+            "Packaging and organic Instagram posts"
+          ],
+          [
+            "Restriction",
+            "Paid ads need separate approval"
+          ],
+          [
+            "Approval record",
+            "Brand review, version 3",
+            true
+          ]
+        ],
+        "steps": [
+          "Match the artwork version to the approval record.",
+          "Check the exact wording and logo placement.",
+          "List where the asset may appear and flag any restrictions."
+        ]
+      },
+      {
+        "title": "Campaign cost review",
+        "module": "spend",
+        "outcome": "Calculate the cost per sample request and decide whether to repeat the offer.",
+        "fields": [
+          [
+            "Campaign",
+            "Kopi Club weekly trial",
+            true
+          ],
+          [
+            "Costs",
+            "RM80 for samples + RM40 for travel",
+            true
+          ],
+          [
+            "Enquiries",
+            "12 cafés",
+            true
+          ],
+          [
+            "Qualified responses",
+            "4 distinct sample requests",
+            true
+          ],
+          [
+            "Cost per request",
+            "RM120 ÷ 4 = RM30",
+            true
+          ],
+          [
+            "Decision",
+            "Hold spending until the first paid order.",
+            true
+          ]
+        ],
+        "steps": [
+          "Add up costs for the same campaign period.",
+          "Count each qualifying response once.",
+          "Calculate the cost per response or flag zero replies for review."
+        ]
+      }
+    ]
+  },
+  "shop": {
+    "name": "Retail Desk",
+    "pitch": "Track sales, check shelf counts and reconcile the till at the end of each shift.",
+    "templates": [
+      {
+        "title": "Counter sale record",
+        "module": "checkout",
+        "outcome": "Match a completed sale to one receipt and its payment reference.",
+        "fields": [
+          [
+            "Receipt",
+            "Sale 104"
+          ],
+          [
+            "Source",
+            "Shop till",
+            true
+          ],
+          [
+            "Item",
+            "House blend, 250 g"
+          ],
+          [
+            "Quantity and price",
+            "3 packs × RM18 = RM54"
+          ],
+          [
+            "Payment method",
+            "DuitNow QR"
+          ],
+          [
+            "Payment check",
+            "RM54 confirmed against QR-104",
+            true
+          ]
+        ],
+        "steps": [
+          "Check the receipt number for a duplicate entry.",
+          "Compare quantities and prices with the receipt total.",
+          "Verify payment with the provider or count the cash received."
+        ]
+      },
+      {
+        "title": "Draft purchase order",
+        "module": "inventory",
+        "outcome": "Calculate a reorder quantity from the shelf count and the target stock level.",
+        "fields": [
+          [
+            "Order and supplier",
+            "PO-28, local roaster"
+          ],
+          [
+            "Item",
+            "House blend, 250 g"
+          ],
+          [
+            "Available stock",
+            "11 packs − 3 sold = 8 packs",
+            true
+          ],
+          [
+            "Reorder point",
+            "10 packs",
+            true
+          ],
+          [
+            "Target stock",
+            "24 packs",
+            true
+          ],
+          [
+            "Proposed order",
+            "24 − 8 = 16 packs"
+          ]
+        ],
+        "steps": [
+          "Count usable stock and check for open orders.",
+          "Compare the count with the reorder point and target.",
+          "Verify the supplier and log new stock only on receipt."
+        ]
+      },
+      {
+        "title": "Till closing sheet",
+        "module": "reconciliation",
+        "outcome": "Find any cash difference and list electronic payments that still need checking.",
+        "fields": [
+          [
+            "Shift",
+            "Saturday evening",
+            true
+          ],
+          [
+            "Opening float",
+            "RM100",
+            true
+          ],
+          [
+            "Cash activity",
+            "RM180 in sales − RM10 in refunds",
+            true
+          ],
+          [
+            "Expected cash",
+            "RM100 + RM180 − RM10 = RM270",
+            true
+          ],
+          [
+            "Counted cash",
+            "RM268, short by RM2",
+            true
+          ],
+          [
+            "Electronic payments",
+            "RM54 by QR, receipt 104",
+            true
+          ]
+        ],
+        "steps": [
+          "Separate cash receipts from card and QR totals.",
+          "Count the drawer and compare it with expected cash.",
+          "Note cash differences and any unmatched provider references."
+        ]
+      },
+      {
+        "title": "Return inspection",
+        "module": "returns",
+        "outcome": "Record the refund decision and the condition of the returned item separately.",
+        "fields": [
+          [
+            "Original receipt",
+            "Sale 097"
+          ],
+          [
+            "Returned item",
+            "One 250 g bag of house blend"
+          ],
+          [
+            "Reason",
+            "Split seam on the bag"
+          ],
+          [
+            "Inspection",
+            "Seal broken",
+            true
+          ],
+          [
+            "Stock decision",
+            "Hold apart from saleable stock",
+            true
+          ],
+          [
+            "Refund review",
+            "RM18 pending manager review",
+            true
+          ]
+        ],
+        "steps": [
+          "Match the item and amount to the original receipt.",
+          "Inspect the item before deciding where it belongs.",
+          "Record the refund status and any separate stock adjustment."
+        ]
+      },
+      {
+        "title": "Batch date check",
+        "module": "expiry",
+        "outcome": "List which packs to move, hold or write off by batch.",
+        "fields": [
+          [
+            "Shelf",
+            "Coffee display, row B"
+          ],
+          [
+            "Batch",
+            "House blend, lot 18"
+          ],
+          [
+            "Label date",
+            "Best before 14 January"
+          ],
+          [
+            "Count",
+            "6 packs, including 1 damaged bag"
+          ],
+          [
+            "Shelf action",
+            "Move 5 intact packs ahead of the newer lot."
+          ],
+          [
+            "Exception",
+            "Hold 1 damaged bag for review.",
+            true
+          ]
+        ],
+        "steps": [
+          "Read the batch code and date from each pack.",
+          "Separate damaged items and count the remaining stock.",
+          "Record any waste against the batch and set the next check."
+        ]
+      },
+      {
+        "title": "Loyalty reward check",
+        "module": "loyalty",
+        "outcome": "Check a reward claim against eligible visits and earlier redemptions.",
+        "fields": [
+          [
+            "Member code",
+            "KC-042",
+            true
+          ],
+          [
+            "Opt-in record",
+            "Paper stamp card",
+            true
+          ],
+          [
+            "Reward rule",
+            "One drink for every 8 qualifying visits"
+          ],
+          [
+            "Eligible visits",
+            "16 visits"
+          ],
+          [
+            "Rewards used",
+            "1 drink",
+            true
+          ],
+          [
+            "Available reward",
+            "16 ÷ 8 − 1 = 1 drink"
+          ]
+        ],
+        "steps": [
+          "Verify enrolment using the member code.",
+          "Check qualifying receipts for duplicate visits.",
+          "Subtract earlier redemptions and record the review outcome."
+        ]
+      }
+    ]
+  },
+  "small": {
+    "name": "Operations Hub",
+    "pitch": "Plan production, spot supply gaps and check orders before dispatch.",
+    "templates": [
+      {
+        "title": "Dispatch list",
+        "module": "dispatch",
+        "outcome": "Prepare a packing list and check the handoff against the delivery promise.",
+        "fields": [
+          [
+            "Order",
+            "RP-60, café breakfast boxes"
+          ],
+          [
+            "Delivery window",
+            "Friday, 9 to 10 am"
+          ],
+          [
+            "Quantity due",
+            "60 boxes"
+          ],
+          [
+            "Packing count",
+            "Batches A and B packed, 40 boxes total"
+          ],
+          [
+            "Outstanding",
+            "Batch C, 20 boxes"
+          ],
+          [
+            "Handoff",
+            "Driver pickup at 8.30 am, pending final count"
+          ]
+        ],
+        "steps": [
+          "Match the delivery window and quantity to the order.",
+          "Check every batch and leave payment details off the packing list.",
+          "Record the pickup time once the driver takes the order."
+        ]
+      },
+      {
+        "title": "Production batch plan",
+        "module": "production",
+        "outcome": "Split an order into batches and show which handoff needs attention.",
+        "fields": [
+          [
+            "Order",
+            "RP-60, 60 breakfast boxes"
+          ],
+          [
+            "Batch size",
+            "3 batches × 20 boxes"
+          ],
+          [
+            "Packing lead",
+            "Morning shift supervisor"
+          ],
+          [
+            "Progress",
+            "A and B packed, C awaiting cartons"
+          ],
+          [
+            "Blocker",
+            "20 more cartons needed"
+          ],
+          [
+            "Ready by",
+            "Friday at 8 am"
+          ]
+        ],
+        "steps": [
+          "Check that the batch quantities add up to the order.",
+          "Assign each batch a packing lead and a deadline.",
+          "Record completed counts and flag anything blocking the next shift."
+        ]
+      },
+      {
+        "title": "Balance reminder draft",
+        "module": "balances",
+        "outcome": "Calculate the amount still owed and draft a reminder for review after delivery.",
+        "fields": [
+          [
+            "Order",
+            "RP-60"
+          ],
+          [
+            "Agreed total",
+            "60 boxes × RM6 = RM360"
+          ],
+          [
+            "Confirmed deposit",
+            "RM120, receipt D-60",
+            true
+          ],
+          [
+            "Outstanding",
+            "RM360 − RM120 = RM240"
+          ],
+          [
+            "Payment terms",
+            "Balance due on delivery"
+          ],
+          [
+            "Draft message",
+            "Please confirm when we can expect the RM240 balance for RP-60."
+          ]
+        ],
+        "steps": [
+          "Match the agreed price to the order.",
+          "Deduct only payments with a confirmed receipt.",
+          "Check delivery and the due date before reviewing the reminder."
+        ]
+      },
+      {
+        "title": "Packaging request",
+        "module": "purchasing",
+        "outcome": "Size a materials request and check whether the supplier can meet the packing deadline.",
+        "fields": [
+          [
+            "Order",
+            "RP-60"
+          ],
+          [
+            "Material",
+            "Small kraft breakfast cartons"
+          ],
+          [
+            "Required",
+            "60 cartons"
+          ],
+          [
+            "Usable stock",
+            "40 cartons",
+            true
+          ],
+          [
+            "Shortfall",
+            "60 − 40 = 20 cartons"
+          ],
+          [
+            "Needed by",
+            "Thursday at 4 pm"
+          ]
+        ],
+        "steps": [
+          "Count usable supplies and check incoming deliveries.",
+          "Calculate the gap and round up to the supplier’s pack size.",
+          "Check price and lead time before requesting approval."
+        ]
+      },
+      {
+        "title": "Shift rota",
+        "module": "rota",
+        "outcome": "Cover packing, loading and delivery with time for the handoffs.",
+        "fields": [
+          [
+            "Shift",
+            "Friday morning, order RP-60"
+          ],
+          [
+            "Packing",
+            "Two packers, 6 to 8 am"
+          ],
+          [
+            "Final count",
+            "Shift lead, 8 to 8.15 am"
+          ],
+          [
+            "Loading",
+            "Packer and driver, 8.15 to 8.30 am"
+          ],
+          [
+            "Delivery",
+            "Driver, 8.30 to 10 am"
+          ],
+          [
+            "Cover needed",
+            "Backup driver to confirm by Thursday"
+          ]
+        ],
+        "steps": [
+          "Work back from the delivery window to set shift times.",
+          "Check for gaps and overlapping assignments.",
+          "Confirm cover and keep private staff notes off the shared rota."
+        ]
+      },
+      {
+        "title": "Batch release check",
+        "module": "quality",
+        "outcome": "Record which boxes passed inspection and which need a second check.",
+        "fields": [
+          [
+            "Batch",
+            "RP-60, batch C"
+          ],
+          [
+            "Checks",
+            "Order number, packing date and sealed lid"
+          ],
+          [
+            "Inspected",
+            "20 boxes"
+          ],
+          [
+            "Passed",
+            "19 boxes"
+          ],
+          [
+            "On hold",
+            "1 box with a missing date",
+            true
+          ],
+          [
+            "Next action",
+            "Correct the label and request a second check.",
+            true
+          ]
+        ],
+        "steps": [
+          "Compare each label with the order and batch record.",
+          "Separate exceptions and reconcile passed and held counts.",
+          "Record the recheck result before releasing held boxes."
+        ]
+      }
+    ]
+  },
+  "freelance": {
+    "name": "Client Studio",
+    "pitch": "Quote a job, track client approvals and work out what is ready to invoice.",
+    "templates": [
+      {
+        "title": "Project quote",
+        "module": "quotes",
+        "outcome": "Turn a client brief into a priced scope with clear limits on revisions.",
+        "fields": [
+          [
+            "Quote",
+            "KB-03 v1, Kedai Buku"
+          ],
+          [
+            "Deliverables",
+            "Three print-ready A3 launch posters"
+          ],
+          [
+            "Price",
+            "3 posters × RM200 = RM600"
+          ],
+          [
+            "Revisions",
+            "One round of changes across all three posters"
+          ],
+          [
+            "Exclusions",
+            "Printing, social crops and working files"
+          ],
+          [
+            "Terms",
+            "RM200 deposit, balance on final approval"
+          ]
+        ],
+        "steps": [
+          "Check the deliverables and deadline against the brief.",
+          "Confirm the rates, revision allowance and exclusions.",
+          "Save the quoted version and record acceptance separately."
+        ]
+      },
+      {
+        "title": "Proof approval log",
+        "module": "approvals",
+        "outcome": "Track which file versions the client approved and what still needs a decision.",
+        "fields": [
+          [
+            "Project",
+            "Kedai Buku, quote KB-03"
+          ],
+          [
+            "Approved files",
+            "Poster 1 v2 and poster 2 v1"
+          ],
+          [
+            "Open proof",
+            "Poster 3 v2"
+          ],
+          [
+            "Change to check",
+            "Revised venue line below the launch date"
+          ],
+          [
+            "Decision needed",
+            "Client sign-off before print export"
+          ]
+        ],
+        "steps": [
+          "List each proof with its version number.",
+          "Match feedback and approval to the exact file reviewed.",
+          "Flag unresolved changes before preparing the final files."
+        ]
+      },
+      {
+        "title": "Milestone invoice draft",
+        "module": "invoices",
+        "outcome": "Check the billing milestone and deduct confirmed payments from the accepted quote.",
+        "fields": [
+          [
+            "Invoice draft",
+            "KB-03, final design fee"
+          ],
+          [
+            "Billing milestone",
+            "All three posters approved"
+          ],
+          [
+            "Current status",
+            "Poster 3 awaiting sign-off"
+          ],
+          [
+            "Accepted fee",
+            "RM600"
+          ],
+          [
+            "Confirmed payment",
+            "RM200 deposit, receipt KB-D1"
+          ],
+          [
+            "Balance on approval",
+            "RM600 − RM200 = RM400"
+          ]
+        ],
+        "steps": [
+          "Check the milestone against the approval log.",
+          "Match each deposit to a payment record.",
+          "Review the balance and terms before marking the draft ready."
+        ]
+      },
+      {
+        "title": "Scope change request",
+        "module": "scope",
+        "outcome": "Price a new request separately and show how it affects the delivery date.",
+        "fields": [
+          [
+            "Original scope",
+            "KB-03, three A3 posters"
+          ],
+          [
+            "New request",
+            "One square Instagram crop of poster 3"
+          ],
+          [
+            "Time estimate",
+            "45 minutes for layout and 15 for export"
+          ],
+          [
+            "Added fee",
+            "1 hour × RM80 = RM80"
+          ],
+          [
+            "Timing impact",
+            "One extra working day"
+          ],
+          [
+            "Decision",
+            "Waiting for written approval"
+          ]
+        ],
+        "steps": [
+          "Compare the request with the agreed revision allowance.",
+          "Estimate extra time, fees and any deadline change.",
+          "Record the client’s decision before starting the extra work."
+        ]
+      },
+      {
+        "title": "Retainer hours plan",
+        "module": "retainers",
+        "outcome": "Check how many hours remain after completed work and upcoming bookings.",
+        "fields": [
+          [
+            "Client and period",
+            "Kopi Club, January"
+          ],
+          [
+            "Monthly allowance",
+            "12 design hours"
+          ],
+          [
+            "Time logged",
+            "5 hours on menu updates"
+          ],
+          [
+            "Reserved work",
+            "4 hours for new counter signs on Thursday",
+            true
+          ],
+          [
+            "Unallocated time",
+            "12 − 5 − 4 = 3 hours"
+          ]
+        ],
+        "steps": [
+          "Check the allowance and rollover terms for the period.",
+          "Add logged time and separate it from future bookings.",
+          "Compare the next request with the hours still available."
+        ]
+      },
+      {
+        "title": "Portfolio permission brief",
+        "module": "portfolio",
+        "outcome": "Prepare a case study outline and record what the client allows you to show.",
+        "fields": [
+          [
+            "Project",
+            "Kedai Buku launch posters"
+          ],
+          [
+            "Story angle",
+            "How three layouts share one launch identity"
+          ],
+          [
+            "Proposed images",
+            "One final poster and a bookshop display photo"
+          ],
+          [
+            "Keep private",
+            "Working files, fees and client comments",
+            true
+          ],
+          [
+            "Earliest use",
+            "After the public launch"
+          ],
+          [
+            "Permission status",
+            "Awaiting written permission for both images"
+          ]
+        ],
+        "steps": [
+          "Choose final work and describe your contribution.",
+          "Check display rights and any launch restrictions for each asset.",
+          "Remove private material and hold the draft until permission is clear."
+        ]
+      }
+    ]
+  }
+}

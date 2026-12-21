@@ -1,0 +1,935 @@
+{
+  "student": {
+    "name": "Study Hub",
+    "pitch": "Check assignments against the brief and turn lecture notes into exam practice.",
+    "templates": [
+      {
+        "title": "Assignment checklist",
+        "module": "assignments",
+        "outcome": "Match each requirement in your brief to evidence in the file you plan to submit.",
+        "fields": [
+          [
+            "Assignment",
+            "Campus crossing report"
+          ],
+          [
+            "Requirement",
+            "Compare two routes from the LRT station to campus."
+          ],
+          [
+            "Evidence to include",
+            "A labelled map and a table of walking times"
+          ],
+          [
+            "Where to check",
+            "Figure 1 and the route comparison table"
+          ],
+          [
+            "Gap to resolve",
+            "Check whether both walks used the same starting point.",
+            true
+          ],
+          [
+            "Submission format",
+            "One PDF with the map legend visible"
+          ]
+        ],
+        "steps": [
+          "Copy one requirement from the brief.",
+          "Point to the page or figure that meets it.",
+          "Open the final file and check each item against the brief."
+        ]
+      },
+      {
+        "title": "Source card",
+        "module": "sources",
+        "outcome": "Keep a passage with its source and explain what it supports in your own words.",
+        "fields": [
+          [
+            "Source",
+            "Kopi Club recipe"
+          ],
+          [
+            "Where to find it",
+            "Ingredient list for six cups"
+          ],
+          [
+            "Selected passage",
+            "Six cups take 90 g of coffee and 900 ml of water."
+          ],
+          [
+            "My summary",
+            "Each cup uses 15 g of coffee and 150 ml of water.",
+            true
+          ],
+          [
+            "Limit of the evidence",
+            "The recipe gives quantities but no price per cup."
+          ]
+        ],
+        "steps": [
+          "Record the source and the exact place you found the passage.",
+          "Copy the relevant lines and write a separate summary.",
+          "Check that each claim in your summary follows from the passage."
+        ]
+      },
+      {
+        "title": "Practice and retry",
+        "module": "revision",
+        "outcome": "Solve a question from memory and set a second attempt for the step you missed.",
+        "fields": [
+          [
+            "Question",
+            "Six cups need 90 g of coffee. How many grams do ten cups need?"
+          ],
+          [
+            "Show your method",
+            "Find the amount for one cup first."
+          ],
+          [
+            "My attempt",
+            "90 ÷ 6 = 15 g per cup",
+            true
+          ],
+          [
+            "Answer key",
+            "15 × 10 = 150 g",
+            true
+          ],
+          [
+            "What to practise",
+            "Multiply the unit amount by the new number of cups.",
+            true
+          ],
+          [
+            "Next attempt",
+            "Thursday after the morning lecture",
+            true
+          ]
+        ],
+        "steps": [
+          "Cover the key and solve the question with units.",
+          "Compare each line with the solution and mark the first gap.",
+          "Schedule a fresh attempt without the hint."
+        ]
+      },
+      {
+        "title": "Lecture notes",
+        "module": "lectures",
+        "outcome": "Turn a worked example from class into a question you can answer without your notes.",
+        "fields": [
+          [
+            "Topic",
+            "Unit prices in ringgit"
+          ],
+          [
+            "Worked example",
+            "Three kuih cost RM4.50. Find the price of one."
+          ],
+          [
+            "Method",
+            "Divide the total price by the number of pieces.",
+            true
+          ],
+          [
+            "Recall question",
+            "At the same rate, what would eight pieces cost?"
+          ],
+          [
+            "Answer key",
+            "RM4.50 ÷ 3 × 8 = RM12",
+            true
+          ],
+          [
+            "Question for class",
+            "Would a bulk discount change the method?",
+            true
+          ]
+        ],
+        "steps": [
+          "Select one example from the lecture.",
+          "Change one quantity and write a question about it.",
+          "Solve it independently and save the key separately."
+        ]
+      },
+      {
+        "title": "Group handover",
+        "module": "teams",
+        "outcome": "Agree on who will deliver each part and what the next person needs to check.",
+        "fields": [
+          [
+            "Shared task",
+            "Map the walking routes from the LRT station"
+          ],
+          [
+            "Responsible role",
+            "Map editor"
+          ],
+          [
+            "Input needed",
+            "Two routes with the same start and finish"
+          ],
+          [
+            "Handover file",
+            "Route map with a scale and legend"
+          ],
+          [
+            "Review role",
+            "Report editor"
+          ],
+          [
+            "Acceptance check",
+            "Route labels match the walking-time table."
+          ]
+        ],
+        "steps": [
+          "Agree on a deliverable and assign a role.",
+          "Confirm the input is ready before starting.",
+          "Ask the reviewer to check the file against the agreed criteria."
+        ]
+      },
+      {
+        "title": "Exam study plan",
+        "module": "exams",
+        "outcome": "Reserve time for a difficult topic and finish with a timed check.",
+        "fields": [
+          [
+            "Paper",
+            "Statistics"
+          ],
+          [
+            "Topic to revisit",
+            "Reading a cumulative frequency graph"
+          ],
+          [
+            "Exam slot",
+            "Friday morning",
+            true
+          ],
+          [
+            "Study block",
+            "Sunday from 4 pm to 4.45 pm",
+            true
+          ],
+          [
+            "Time split",
+            "10 minutes on the method, 25 on questions, 10 on corrections"
+          ],
+          [
+            "Ready when",
+            "Read the median and both quartiles from a new graph without help."
+          ]
+        ],
+        "steps": [
+          "Check the paper date against the exam timetable.",
+          "Choose a free block and divide it between practice and review.",
+          "Try an unseen question and reserve another block for any gaps."
+        ]
+      }
+    ]
+  },
+  "teacher": {
+    "name": "Classroom",
+    "pitch": "Plan a lesson, prepare a learner copy and use exit slips to choose what to reteach.",
+    "templates": [
+      {
+        "title": "Lesson plan",
+        "module": "lessons",
+        "outcome": "Fit a demonstration, independent practice and a final check into one class period.",
+        "fields": [
+          [
+            "Class",
+            "Form 2 Mathematics"
+          ],
+          [
+            "Lesson length",
+            "30 minutes"
+          ],
+          [
+            "Learning goal",
+            "Scale a recipe while keeping the same ratio."
+          ],
+          [
+            "Demonstration",
+            "5 minutes to find the amount of syrup for one drink."
+          ],
+          [
+            "Practice",
+            "20 minutes to scale a drink recipe to two new batch sizes."
+          ],
+          [
+            "Exit question",
+            "5 minutes to explain why both quantities change by the same factor."
+          ]
+        ],
+        "steps": [
+          "Choose one skill learners can demonstrate.",
+          "Add the activity times and compare the total with the period length.",
+          "Prepare a final question each learner can answer independently."
+        ]
+      },
+      {
+        "title": "Learner handout",
+        "module": "resources",
+        "outcome": "Prepare a printable activity with space for working and a separate teacher key.",
+        "fields": [
+          [
+            "Heading",
+            "Sirap bandung for sports day"
+          ],
+          [
+            "Given information",
+            "Four drinks need 60 ml of syrup."
+          ],
+          [
+            "Question",
+            "How much syrup would ten drinks need?"
+          ],
+          [
+            "Show your working",
+            "Draw a table with columns for drinks and millilitres."
+          ],
+          [
+            "Extension",
+            "How many drinks can you make with 180 ml of syrup?"
+          ],
+          [
+            "Teacher key",
+            "60 ÷ 4 = 15 ml per drink. Ten need 150 ml. The extension gives 12 drinks.",
+            true
+          ]
+        ],
+        "steps": [
+          "Write the question using only information on the sheet.",
+          "Solve every part and store the answers in the teacher key.",
+          "Preview the learner copy for writing space and remove any answers."
+        ]
+      },
+      {
+        "title": "Exit slip review",
+        "module": "assessment",
+        "outcome": "Group anonymous answers by the step that needs another demonstration.",
+        "fields": [
+          [
+            "Skill",
+            "Find the unit amount before scaling."
+          ],
+          [
+            "Exit slip",
+            "Five drinks need 80 ml of syrup. How much for eight drinks?"
+          ],
+          [
+            "Marking guide",
+            "80 ÷ 5 = 16 ml per drink. Eight drinks need 128 ml.",
+            true
+          ],
+          [
+            "Error to look for",
+            "Adding 3 ml when the number of drinks increases by three",
+            true
+          ],
+          [
+            "Reteaching prompt",
+            "What does each column in the ratio table measure?",
+            true
+          ],
+          [
+            "Fresh check",
+            "Three drinks need 45 ml of syrup. How much for seven drinks?"
+          ]
+        ],
+        "steps": [
+          "Write the key and identify the step you want to assess.",
+          "Sort anonymous responses by the first step that went wrong.",
+          "Model that step again and give a fresh question."
+        ]
+      },
+      {
+        "title": "Catch-up pack",
+        "module": "attendance",
+        "outcome": "Give learners who missed a class the material and a short way to show they understand.",
+        "fields": [
+          [
+            "Missed topic",
+            "Form 2 equivalent ratios"
+          ],
+          [
+            "Read first",
+            "Four drinks need 60 ml of syrup. Divide by four to find the syrup for one."
+          ],
+          [
+            "Catch-up task",
+            "Draw a ratio table for one, four and eight drinks."
+          ],
+          [
+            "Completion check",
+            "Explain how you calculated the row for eight drinks."
+          ],
+          [
+            "Register check",
+            "Check which lesson was missed before choosing the pack.",
+            true
+          ],
+          [
+            "Follow-up",
+            "Review the table privately at the next class.",
+            true
+          ]
+        ],
+        "steps": [
+          "Match the missed lesson to the register privately.",
+          "Choose the learner handout and add one short check.",
+          "Review the returned work and update the catch-up record."
+        ]
+      },
+      {
+        "title": "Family update",
+        "module": "families",
+        "outcome": "Draft a short message with one skill to practise and a question to try at home.",
+        "fields": [
+          [
+            "Subject",
+            "Five minutes of maths at home"
+          ],
+          [
+            "Learning focus",
+            "We are practising how to find the price of one item."
+          ],
+          [
+            "Activity",
+            "Ask what one bun costs if three buns cost RM6."
+          ],
+          [
+            "Follow-up question",
+            "How would you find the cost of five buns at the same price?"
+          ],
+          [
+            "Suggested time",
+            "Try this for five minutes before the next maths lesson."
+          ],
+          [
+            "Teacher note",
+            "Check the activity matches the latest classwork.",
+            true
+          ]
+        ],
+        "steps": [
+          "Choose one skill from the lesson.",
+          "Write a short activity using familiar items.",
+          "Review the intended recipient and remove all private notes before sharing."
+        ]
+      },
+      {
+        "title": "Learning objective check",
+        "module": "objectives",
+        "outcome": "Check that each objective has a worked example and a way to assess it independently.",
+        "fields": [
+          [
+            "Objective",
+            "Compare two prices using the cost per item."
+          ],
+          [
+            "Worked example",
+            "Compare four pencils for RM6 with six for RM8.40."
+          ],
+          [
+            "Independent task",
+            "Which costs less per pen, three for RM6 or five for RM9?"
+          ],
+          [
+            "Success criteria",
+            "Show both unit prices and justify the cheaper choice."
+          ],
+          [
+            "Teacher key",
+            "RM2 and RM1.80 per pen. The pack of five costs less per pen.",
+            true
+          ],
+          [
+            "Coverage check",
+            "Can learners justify their choice without a worked example?",
+            true
+          ]
+        ],
+        "steps": [
+          "Describe the skill as something learners can show.",
+          "Match a teaching example and an unseen task to the skill.",
+          "Check the task against every success criterion and fill any gaps."
+        ]
+      }
+    ]
+  },
+  "tutor": {
+    "name": "Tutoring Studio",
+    "pitch": "Offer free slots, prepare each lesson and keep study time and session fees private.",
+    "templates": [
+      {
+        "title": "Available lesson times",
+        "module": "availability",
+        "outcome": "Offer two possible times without disclosing the commitments around them.",
+        "fields": [
+          [
+            "Session length",
+            "60 minutes"
+          ],
+          [
+            "Time zone",
+            "Malaysia time"
+          ],
+          [
+            "First option",
+            "Saturday from 3 pm to 4 pm"
+          ],
+          [
+            "Second option",
+            "Sunday from 10 am to 11 am"
+          ],
+          [
+            "Private commitment",
+            "Saturday study group from 1 pm to 2 pm",
+            true
+          ],
+          [
+            "Buffer",
+            "Allow 30 minutes for travel on either side.",
+            true
+          ]
+        ],
+        "steps": [
+          "Block out classes, study time and travel first.",
+          "Find two gaps that fit the whole session.",
+          "Preview the available times and wait for confirmation before booking."
+        ]
+      },
+      {
+        "title": "Tuition session plan",
+        "module": "sessions",
+        "outcome": "Pair a confirmed lesson time with a worked example and an independent problem.",
+        "fields": [
+          [
+            "Agreed time",
+            "Saturday from 3 pm to 4 pm, Malaysia time",
+            true
+          ],
+          [
+            "Goal",
+            "Use a unit rate to scale a recipe."
+          ],
+          [
+            "Warm-up",
+            "10 minutes to explain what grams per cup means."
+          ],
+          [
+            "Guided example",
+            "20 minutes to scale 90 g of coffee for six cups to ten cups."
+          ],
+          [
+            "Independent practice",
+            "20 minutes to work out how much coffee 14 cups need."
+          ],
+          [
+            "Wrap-up",
+            "10 minutes to explain the method and choose a practice question."
+          ]
+        ],
+        "steps": [
+          "Confirm the agreed slot and lesson length.",
+          "Choose one worked example and change a number for independent practice.",
+          "Check the timing and set aside a few minutes for feedback."
+        ]
+      },
+      {
+        "title": "Progress review",
+        "module": "progress",
+        "outcome": "Compare two attempts at the same skill and choose a targeted follow-up exercise.",
+        "fields": [
+          [
+            "Skill",
+            "Find a unit price and use it to price a larger quantity."
+          ],
+          [
+            "Earlier attempt",
+            "Check whether the total was divided by the number of items.",
+            true
+          ],
+          [
+            "Latest attempt",
+            "Look for the unit price and a second multiplication step.",
+            true
+          ],
+          [
+            "Tutor note",
+            "Check whether the learner can explain the units without a hint.",
+            true
+          ],
+          [
+            "Next exercise",
+            "If four oranges cost RM10, what would six cost at the same rate?"
+          ],
+          [
+            "Success check",
+            "Show the price per orange and explain how you used it."
+          ]
+        ],
+        "steps": [
+          "Select two attempts from the same learner and topic.",
+          "Compare the working and note where help was needed.",
+          "Set one new problem that isolates the next step."
+        ]
+      },
+      {
+        "title": "Personal revision block",
+        "module": "self-study",
+        "outcome": "Protect a study block between lessons and choose what to attempt again.",
+        "fields": [
+          [
+            "Topic",
+            "Statistics practice on quartiles",
+            true
+          ],
+          [
+            "Reserved time",
+            "Sunday from 2 pm to 2.45 pm",
+            true
+          ],
+          [
+            "Practice set",
+            "Find the quartiles of a data set, then draw a box plot.",
+            true
+          ],
+          [
+            "Time limit",
+            "30 minutes for the questions and 15 minutes for corrections",
+            true
+          ],
+          [
+            "Review note",
+            "Check whether the data were sorted before finding the median.",
+            true
+          ],
+          [
+            "Next action",
+            "Retry the hardest question without looking at the solution.",
+            true
+          ]
+        ],
+        "steps": [
+          "Reserve a block outside confirmed tuition sessions.",
+          "Attempt the practice set against the clock.",
+          "Record one correction and schedule the next attempt privately."
+        ]
+      },
+      {
+        "title": "Worksheet from a study card",
+        "module": "worksheets",
+        "outcome": "Turn one selected study question into a clean worksheet a learner can use on its own.",
+        "fields": [
+          [
+            "Heading",
+            "Scale the Kopi Club recipe"
+          ],
+          [
+            "Selected facts",
+            "Six cups take 90 g of coffee and 900 ml of water."
+          ],
+          [
+            "Question",
+            "How much coffee and water will you need for ten cups?"
+          ],
+          [
+            "Working space",
+            "Draw three rows for one cup, six cups and ten cups."
+          ],
+          [
+            "Answer key",
+            "Ten cups need 150 g of coffee and 1,500 ml of water.",
+            true
+          ],
+          [
+            "Source check",
+            "Compare the quantities with the current study card before reusing it.",
+            true
+          ]
+        ],
+        "steps": [
+          "Copy only the question and the facts needed to solve it.",
+          "Add space for working and solve the question separately.",
+          "Preview the learner copy without answers, personal attempts or source links."
+        ]
+      },
+      {
+        "title": "Session fee log",
+        "module": "fees",
+        "outcome": "Check what is due for a completed lesson before drafting a payment reminder.",
+        "fields": [
+          [
+            "Session",
+            "Saturday maths tuition, 60 minutes",
+            true
+          ],
+          [
+            "Attendance status",
+            "Awaiting confirmation",
+            true
+          ],
+          [
+            "Agreed rate",
+            "RM60 per hour",
+            true
+          ],
+          [
+            "Fee calculation",
+            "1 hour × RM60 = RM60 if completed",
+            true
+          ],
+          [
+            "Payment check",
+            "Compare the fee with any payment already recorded.",
+            true
+          ],
+          [
+            "Reminder decision",
+            "Hold until attendance and the outstanding amount are confirmed.",
+            true
+          ]
+        ],
+        "steps": [
+          "Confirm whether the lesson took place or moved to another date.",
+          "Apply the agreed rate and subtract payments already received.",
+          "Draft a reminder only if a confirmed balance remains."
+        ]
+      }
+    ]
+  },
+  "builder": {
+    "name": "Dev Workspace",
+    "pitch": "Turn a feature request into test cases and review the evidence before release.",
+    "templates": [
+      {
+        "title": "Feature brief",
+        "module": "features",
+        "outcome": "Define one visible change with an example that proves it works and a case to reject.",
+        "fields": [
+          [
+            "User goal",
+            "Scale a kopi recipe for the number of cups ordered."
+          ],
+          [
+            "Starting recipe",
+            "Six cups use 90 g of coffee."
+          ],
+          [
+            "Input",
+            "A positive whole number of cups"
+          ],
+          [
+            "Expected result",
+            "Entering 10 cups shows 150 g of coffee."
+          ],
+          [
+            "Invalid input",
+            "For zero or negative cups, hide the quantity and show a clear error."
+          ],
+          [
+            "Out of scope",
+            "Changing prices or recording orders"
+          ]
+        ],
+        "steps": [
+          "Describe the action and the result a user should see.",
+          "Work out one expected result by hand.",
+          "Define an invalid case and state what should stay unchanged."
+        ]
+      },
+      {
+        "title": "Agent change review",
+        "module": "runs",
+        "outcome": "Limit a coding task to selected files and review the proposed change before any run.",
+        "fields": [
+          [
+            "Task",
+            "Reject zero cups before calculating a quantity."
+          ],
+          [
+            "Allowed files",
+            "Recipe calculator and its input validation tests"
+          ],
+          [
+            "Starting point",
+            "Record the revision being reviewed.",
+            true
+          ],
+          [
+            "Requested output",
+            "A proposed change and a test for zero cups"
+          ],
+          [
+            "Permitted actions",
+            "Read the selected files and draft a patch only."
+          ],
+          [
+            "Review check",
+            "Verify that the change leaves valid orders and prices alone."
+          ]
+        ],
+        "steps": [
+          "Select the minimum files needed and record their revision.",
+          "State which actions are permitted and what the agent should return.",
+          "Compare the draft with the brief before approving any execution."
+        ]
+      },
+      {
+        "title": "Release checklist",
+        "module": "releases",
+        "outcome": "Record expected and observed results separately before deciding whether to release.",
+        "fields": [
+          [
+            "Candidate",
+            "Calculator revision under review"
+          ],
+          [
+            "Expected result",
+            "Scaling 90 g for six cups to ten cups gives 150 g."
+          ],
+          [
+            "Boundary check",
+            "Change 10 to 0 and check that the previous result disappears."
+          ],
+          [
+            "Phone preview",
+            "At 390 px wide, keep the error visible above the keyboard."
+          ],
+          [
+            "Observed results",
+            "Awaiting checks on the selected revision",
+            true
+          ],
+          [
+            "Release decision",
+            "Hold until the test evidence and preview have been reviewed.",
+            true
+          ]
+        ],
+        "steps": [
+          "Identify the candidate and list the expected results.",
+          "Record actual results and evidence from each authorised check.",
+          "Review failures and record a decision before any separate deployment."
+        ]
+      },
+      {
+        "title": "Bug report",
+        "module": "feedback",
+        "outcome": "Reduce a report to a repeatable example with an expected result and an observed result.",
+        "fields": [
+          [
+            "Issue",
+            "Check for early rounding when a recipe is scaled."
+          ],
+          [
+            "Starting values",
+            "10 g of coffee for three cups"
+          ],
+          [
+            "Steps to reproduce",
+            "Set the target to six cups and read the displayed weight."
+          ],
+          [
+            "Expected result",
+            "10 × 6 ÷ 3 = 20 g"
+          ],
+          [
+            "Actual result",
+            "Record the displayed value before and after the change."
+          ],
+          [
+            "Regression check",
+            "The result must equal 20 g even when the unit amount repeats."
+          ]
+        ],
+        "steps": [
+          "Remove identifying details and keep the smallest useful input.",
+          "Repeat the reported steps and record the exact result.",
+          "Turn the expected behaviour into a regression test."
+        ]
+      },
+      {
+        "title": "Model usage review",
+        "module": "usage",
+        "outcome": "Compare the cost and outcome of two runs before setting a limit for another attempt.",
+        "fields": [
+          [
+            "Task",
+            "Fix the zero-cup validation case",
+            true
+          ],
+          [
+            "First run",
+            "RM3.20 for the initial draft, test result pending",
+            true
+          ],
+          [
+            "Retry",
+            "RM1.80 for the revised guard, test result pending",
+            true
+          ],
+          [
+            "Budget cap",
+            "RM10 for the task, including retries",
+            true
+          ],
+          [
+            "Remaining budget",
+            "RM10 − RM3.20 − RM1.80 = RM5",
+            true
+          ],
+          [
+            "Stop rule",
+            "Pause if the next attempt would exceed the cap.",
+            true
+          ]
+        ],
+        "steps": [
+          "Choose two runs for the same task and check their billing units.",
+          "Compare the cost of each run with its verified test results.",
+          "Record the remaining budget and decide whether a retry is justified."
+        ]
+      },
+      {
+        "title": "Decision record",
+        "module": "decisions",
+        "outcome": "Keep a design choice beside the reasoning and test that would reveal a regression.",
+        "fields": [
+          [
+            "Question",
+            "When should the calculator round ingredient weights?"
+          ],
+          [
+            "Options",
+            "Round the amount per cup or round the final display."
+          ],
+          [
+            "Proposed decision",
+            "Keep the full calculation and round only the displayed total."
+          ],
+          [
+            "Reason",
+            "Rounding 10 ÷ 3 to 3.33 first gives 19.98 g for six cups."
+          ],
+          [
+            "Test to keep",
+            "Scaling 10 g from three cups to six must give 20 g."
+          ],
+          [
+            "Revisit when",
+            "The calculator needs to support a different unit or display precision."
+          ]
+        ],
+        "steps": [
+          "Write down the options and one example where they differ.",
+          "Choose a rule and explain its effect on the user.",
+          "Link a test for that rule and set a reason to revisit it."
+        ]
+      }
+    ]
+  }
+}

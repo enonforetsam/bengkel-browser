@@ -5,3 +5,5 @@
 .DS_Store
 *.log
 *.zip
+/site/dist/
+!docs/emoji-packs/release/Bengkel-Emojis.zip
