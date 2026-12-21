@@ -1,16 +1,18 @@
-# Bengkel
+# Bengkel Browser
 
-Build a workspace for a semester, a startup launch or a small shop. Drag widgets into place, turn a page into a subpage and give each project its own icon. Your work stays in this browser by default.
+Bengkel Browser is the classic local-first project planner. Sketch an idea, connect it to a note, then drag it into **To do**. The same card follows you from the canvas to the task board and timeline.
 
-**[Download the standalone workshop](https://github.com/enonforetsam/bengkel-browser/raw/refs/heads/main/docs/workshop-architecture.html)** · [Workshop guide](docs/workshop-guide.md) · [Classic planner](app/README.md) · [MIT license](LICENSE)
+[Open the canvas](https://bengkel.io/app/#/canvas) · [User guide](app/README.md) · [MIT license](LICENSE)
 
-Save the HTML file and open it in a modern browser. Choose **Template packs** to explore eight examples. The file includes the widgets, templates, backgrounds and 216 emoji designs. You can use it offline without installing anything.
+> **Looking for the workshop?** The command centres, widgets and starter kits that were bundled here now live in the separate [Bengkel workspace](https://github.com/enonforetsam/bengkel-os). [Download the standalone workshop](https://github.com/enonforetsam/bengkel-os/raw/refs/heads/main/Bengkel.html) and open the HTML file in your browser.
 
-![The Bengkel homepage and the student, startup founder and small business owner demos](docs/overview.png)
+![The Kopi Club project in Bengkel, with three notes above the task board and drawing tools on the left](docs/kopi-club.png)
 
-## Run the full site
+Try an [assignment](https://bengkel.io/app/#/plan/assignment), [hackathon](https://bengkel.io/app/#/plan/hackathon) or [startup launch](https://bengkel.io/app/#/plan/startup). Review the brief, choose a next step in Today and check your evidence before submission.
 
-Use Git and Node.js 22 or newer. No package installation, API key or cloud account is required.
+## Run locally
+
+You need Git and Node.js 22 or newer. The build needs no package installation. Optional local PDF reading and text recognition use the bundled libraries and models in [app/vendor/research](app/vendor/research/NOTICES.txt).
 
 ```sh
 git clone https://github.com/enonforetsam/bengkel-browser.git
@@ -18,25 +20,11 @@ cd bengkel-browser
 npm start
 ```
 
-Open [127.0.0.1:4173](http://127.0.0.1:4173/). Restart the command after changing source files.
+Open [127.0.0.1:4173](http://127.0.0.1:4173/) in your browser. Try the Kopi Club example or start a blank project. The example saves on your first edit. Restart the command after changing source files.
 
-| Try | What to do |
-| --- | --- |
-| [Interactive demo](http://127.0.0.1:4173/#demo) | Switch between Student, Startup founder and Small business owner on desktop. Open a card or drag a note into a column. Reload to reset the demo. |
-| [Workshop](http://127.0.0.1:4173/workshop/#centre-student) | Hover over Assignments, press **+** and name the new page. Use **…** to rename, duplicate, move or delete it. |
-| [Starter kits](http://127.0.0.1:4173/marketplace/) | Remix a starter, save a private draft or exchange a kit file. There is no public publishing or review service in this edition. |
-| [Emoji gallery](http://127.0.0.1:4173/emojis/) | Compare Professional, Fun, Pixel and Plain. Download an icon or a pack. |
-| [Classic planner](http://127.0.0.1:4173/app/) | Start with Kopi Club or a blank project. Move the same card between Canvas, Board and Timeline. |
+To host your own copy, run `npm run build` and serve the contents of `app/dist/` from an HTTPS static host. The app uses relative asset paths and hash routes. Keep the host and path stable for shared links. The hosted version at bengkel.io also versions its assets and redirects www to the main domain.
 
-To keep the classic planner at the server root, use `npm run start:classic`. To host the whole site, run `npm run build` and serve `site/dist/` from the root of an HTTPS origin. The classic planner alone builds to `app/dist/`.
-
-## Save your work
-
-The workshop and classic planner use separate stores and backup formats. Local files, localhost and bengkel.io can each have separate data. Use the same browser, address and port to return to a workspace. Export a backup before moving, renaming or replacing a downloaded HTML file or clearing browser data.
-
-In the workshop, open **Data & kits** to export a private backup. A shared kit includes a widget layout and reusable draft text. Check the draft text for personal details before sharing.
-
-### Classic planner
+## Where your work goes
 
 - The browser stores your projects in IndexedDB by default. A supported browser can also write to a folder you select. Each browser profile and origin has its own storage. A localhost copy starts separately from bengkel.io.
 - Before switching browsers or clearing site data, use **More options → Download backup**. Keep the ZIP private. **Import backup** restores your notes, drawings, cards and attachments.
@@ -58,17 +46,6 @@ In the workshop, open **Data & kits** to export a private backup. A shared kit i
 | Optional provider requests | [chat.js](app/src/lib/chat.js) |
 | Static build | [build.js](app/build.js) |
 
-## Workshop source
-
-[The standalone HTML](docs/workshop-architecture.html) contains the application shell and the generated widget and template sections. Edit the [widget sources](docs/widgets), [template packs](docs/template-packs), [theme](web/theme.js) or [emoji artwork](docs/emoji-packs/release/Bengkel-Emojis.zip), then rebuild the embedded sections with Python 3.9+ and Node.js.
-
-```sh
-python3 docs/template-packs/build.py docs/workshop-architecture.html docs/workshop-architecture.html --integrated
-npm run build
-```
-
-The [homepage](site/index.html) and [interactive examples](site/sample.js) run separately from stored workspace data. The kit gallery runs entirely in the browser.
-
 ## Contributing
 
 Run `npm test` for the Node.js checks. Browser tests use Playwright with Chromium in temporary profiles and mock the AI providers.
@@ -77,9 +54,6 @@ Run `npm test` for the Node.js checks. Browser tests use Playwright with Chromiu
 npm install --no-save --package-lock=false playwright@1.65.2
 npx playwright install chromium
 npm run test:browser
-npm run test:workshop
-npm run test:landing
-npm run test:gallery
 ```
 
 You can also point `PLAYWRIGHT` at an existing Playwright module and `CHROMIUM` at a browser executable. See [the test list](app/README.md#tests) to run individual checks.
@@ -88,6 +62,6 @@ For a bug report, include the browser, steps to reproduce with sample data and t
 
 ## License
 
-Bengkel's code and original artwork are available under the [MIT License](LICENSE). The workshop includes [Phosphor icons](docs/widgets/system.js) with their MIT notice. The bundled [icons](app/src/icons.js) retain the Lucide ISC notice. The bundled typefaces ship with their SIL Open Font License notices in [web/fonts](web/fonts/).
+Bengkel's code and original artwork are available under the [MIT License](LICENSE). The bundled [icons](app/src/icons.js) retain the Lucide ISC notice. The three typefaces ship with their SIL Open Font License notices in [web/fonts](web/fonts/).
 
 The optional document tools and language data retain their [original licenses and notices](app/vendor/research/NOTICES.txt).

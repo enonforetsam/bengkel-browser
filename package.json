@@ -2,21 +2,15 @@
   "name": "bengkel-browser",
   "version": "0.1.0",
   "private": true,
-  "description": "A local-first workshop, interactive demos and project planner for your browser.",
+  "description": "A local-first canvas, task board and timeline for your browser.",
   "license": "MIT",
   "homepage": "https://bengkel.io/app/",
   "repository": "github:enonforetsam/bengkel-browser",
-  "engines": {
-    "node": ">=22"
-  },
+  "engines": { "node": ">=22" },
   "scripts": {
-    "start": "node site/build.js && node site/serve.js",
-    "build": "node site/build.js",
+    "start": "node app/build.js && node app/serve.js",
+    "build": "node app/build.js",
     "test": "node --test app/test/browser-brain.test.js",
-    "test:browser": "node app/build.js && node app/test/run-browser.js",
-    "start:classic": "node app/build.js && node app/serve.js",
-    "test:workshop": "node docs/widgets/test-page-actions.cjs && node docs/widgets/test-sidebar.cjs && node docs/widgets/test-sidebar-touch.cjs",
-    "test:landing": "node site/build.js && node site/landing-check.js local",
-    "test:gallery": "node site/build.js && node site/gallery-check.js"
+    "test:browser": "node app/build.js && node app/test/run-browser.js"
   }
 }
