@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 230" fill="none" stroke="#192f56" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+<title>Sketchbooks, a pencil, a hot cup of kopi and a young plant</title>
+<defs>
+ <pattern id="etch" width="3.25" height="3.25" patternUnits="userSpaceOnUse"><path d="M-.5 .5l1-1M0 3.25L3.25 0M2.75 3.75l1-1" stroke-width=".75"/></pattern>
+ <pattern id="grain" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><path d="M1 1h.12M3.3 3.3h.1" stroke-width=".82" stroke="#233961"/></pattern>
+</defs>
+<g opacity=".23" fill="#3c5791" stroke="none">
+ <path d="M25 194l97-23 147-8 97 15-64 9-20 9-36-1-27 14-85-8-65 1-22-4Z"/>
+</g>
+<g stroke-width="1"><path d="M14 195l29 1M35 200l60 1M64 205h41m7 1h22m60 6 37-2m10-4 13-1m-4-7 60-1m5-1h21m-5-13h33m-69 5 58-1M35 189h42m-9-4h13"/></g>
+<!-- Small tropical plant -->
+<g>
+ <path d="M290 134l-2-42m4 42 6-57m-3 58q-2-12 7-24m-5 23 14-10m-26 10q-1-19-8-33m16 31 3-22" stroke-width="2"/>
+ <path fill="#3ba89a" d="M280 107Q222 113 220 48q26 8 35 17l-6 2 10 3q12 12 11 21l-15-6 18 13Z"/>
+ <path d="M281 108q-39-28-56-53m26 39-3-10m-8-12 1-11m-7 6-7-1m11 8 9 5" stroke-width="1.1"/>
+ <path fill="#72cdb6" d="M288 98q-13-16-24-44l8 4-10-10q-5-15-1-28 24 14 28 31l-7 3 9 1q6 22-3 43Z"/>
+ <path d="M288 98q-8-51-24-71m16 32 2-15m-8-1-2-6m12 34-12-6m16 20 3-18" stroke-width="1.1"/>
+ <path d="M295 109q-1-66 22-83 7 33-9 57Z" fill="#187c75"/>
+ <path d="M295 109q10-49 21-78" stroke-width="1" stroke="#a7efda"/>
+ <path d="M296 121q0-26 20-43l4 8 1-12q9-9 40-12-18 10-20 23l-10 1 6 4q-10 16-30 24Z" fill="#3ba89a"/>
+ <path d="M295 122q22-37 57-56m-20 17-13 2m-6 15 14-4" stroke-width="1.1"/>
+ <path d="M300 135q9-26 35-31 14-4 25 6-21 2-25 9l-9-1 2 5q-14 9-28 12Z" fill="#187c75"/>
+ <path d="M299 136q21-26 55-27" stroke-width="1"/>
+ <ellipse cx="292" cy="132" rx="31" ry="8" fill="#184466"/>
+ <path d="M264 134l7 42q18 11 43 0l7-43z" fill="#a7c2f7"/>
+ <path d="M265 138l6 38q11 6 20 5l-5-39Z" fill="url(#etch)" stroke="none"/>
+ <path d="M261 131q29 12 62 0v10q-25 10-62 0Z" fill="#ffffff"/>
+ <path d="M269 151q19 8 48 1M271 169q21 8 44 1" stroke-width=".95"/>
+ <path d="M290 157l4 5-4 4-4-5Zm11 1 4 4-4 4-4-4Zm11-2 3 4-4 4-3-4Z" fill="#274ccc" stroke-width=".85"/>
+</g>
+<!-- Cloth binding -->
+<path d="M65 157l81-29 138 19v22l-70 35-150-19q-9-17 1-28Z" fill="#187c75"/>
+<path d="M63 161l150 20 70-32v17l-70 34-149-18q-5-11-1-21Z" fill="#ffffff"/>
+<path d="M213 181v18m6-15 56-28m-54 38 55-28M89 171l105 13m-113-8 52 5m-14 1 88 12m-47-7 14 2" stroke-width=".86"/>
+<path d="M66 157l33 5q-8 12-1 28l-34-5q-9-14 2-28Z" fill="#187c75"/>
+<path d="M66 158q-12 15-2 27l15 2q-8-10 2-28" fill="url(#etch)" stroke="none"/>
+<path d="M87 164q-4 7-1 20" stroke="#a7c2f7" stroke-width="1"/>
+<path d="M66 157l144 21 74-31-139-17z" fill="#3ba89a"/>
+<path d="M122 186l-13 21 9-1 4 6 13-24z" fill="#386aff"/>
+<!-- Top book -->
+<path d="M83 138l77-26 119 6v27l-64 36-132-21q-8-11 0-22Z" fill="#274ccc"/>
+<path d="M84 138l132 20 60-34v18l-61 35-130-21q-8-7-1-18Z" fill="#e8f1ff"/>
+<path d="M215 159v18m5-6 48-27m-42 18 36-21m-151 7 98 16m-110-11 84 12m-31-1 55 9" stroke-width=".95"/>
+<path d="M83 133l66-30 131 15v5l-65 38-134-21z" fill="#274ccc"/>
+<path d="M83 133l66-30 131 15-65 37z" fill="#a7c2f7"/>
+<path d="M83 133q-10 12 0 27l14 2q-7-13 2-27Z" fill="#274ccc"/>
+<path d="M99 135l68-30m-43 33 46 7m10 1 34 5 39-23" stroke-width="1"/>
+<path d="M217 133l-10 18 9 1 2-6 53-29-9-1z" fill="#192f56" stroke="none" opacity=".14"/>
+<path d="M181 150l66-36 7 1-66 36-1 25-7-1Z" fill="#184466"/>
+<path d="M230 154l14-8 12 6-14 9Z" fill="#6b87f5"/>
+<path d="M249 177l11-6 10 5-10 6Z" fill="#72cdb6"/>
+
+<!-- Mug -->
+<path d="M117 128q13-18 77-16l36 12q-2 12-50 16Z" fill="url(#etch)" stroke="none"/>
+<path d="M180 74q39-21 42 6 2 25-40 30l1-9q27-3 29-18 1-15-30 1Z" fill="#386aff" stroke-width="2"/>
+<path d="M193 103q30-11 24-27" stroke-width="1" stroke="#cbdfff"/>
+<path d="M124 111q-1 13 5 17 22 12 49 0 5-2 5-14Z" fill="#163b9c"/>
+<path d="M112 61q-1 41 10 58 22 16 62 1 9-15 10-59Z" fill="#386aff" stroke-width="2.1"/>
+<path d="M114 64q-2 40 9 54 11 7 22 7-22-14-17-52Z" fill="#163b9c" stroke="none"/>
+<path d="M116 68q0 36 7 49l15 6q-14-13-13-49Z" fill="url(#etch)" stroke="none"/>
+<path d="M186 75l-2 19m-1 6-1 6M128 122q16 7 39 3" stroke="#cbdfff" stroke-width="1.7"/>
+<ellipse cx="153" cy="61" rx="41" ry="11.5" fill="#ffffff" stroke-width="1.85"/>
+<ellipse cx="153" cy="61" rx="35" ry="8" fill="#3c5791" stroke-width="1.05"/>
+<ellipse cx="153" cy="63" rx="32" ry="6" stroke="none" fill="#192f56"/>
+<path d="M161 60q11 0 18 4m-38-1h-8" stroke-width="1.2" stroke="#a7c2f7"/>
+<ellipse cx="154" cy="95" rx="17" ry="16" fill="#e8f1ff" stroke-width="1.3"/>
+<g fill="#187c75"><path d="M154 105q-2-14-12-12 2 8 12 12Zm1-6q2-13 11-12-1 9-11 12Zm0-6q-9-5-4-11 5 3 4 11Z" stroke-width=".9"/><path d="M154 107q2-8 0-15"/></g>
+<path d="M133 45c-14-12 11-16 4-28m13 23c-12-12 20-18 5-33m11 39c-9-8 11-12 6-23" stroke="#233961" stroke-width="1.6"/>
+<path d="M131 75q22 4 57-4l-4 39q-8 16-36 12-21-7-17-47Z" stroke="none" opacity=".35" fill="url(#grain)"/>
+<!-- Pencil -->
+<g transform="translate(89 186) rotate(-20)">
+ <path d="M0 0l-6-21v-107q6-3 12 0v107Z" fill="#cbdfff"/>
+ <path d="M-6-21v-104H6v104l-4-4-4 5Z" fill="#9ae9db"/>
+ <path d="M-5-22v-95h3v95Zm7-4v-90h3v94Z" fill="#386aff" stroke-width=".9"/>
+ <path d="M-6-121v-8q6-5 12 0v8Z" fill="#386aff"/>
+ <path d="M-6-121H6v10H-6Z" fill="#72cdb6"/>
+ <path d="M-4-118H6m-9 4h9" stroke-width=".8"/>
+ <path d="M-2-7L0 0l2-7Z" fill="#192f56"/>
+</g>
+<g stroke-width="1.35"><path d="M78 88l8 5M80 71l9-1m-5-19 7-6M209 39l5-9m-4 19 8-3"/><path d="M105 25q0 7-6 8 6 1 6 8 0-7 6-8-6-1-6-8Z" fill="#6b87f5"/></g>
+</svg>

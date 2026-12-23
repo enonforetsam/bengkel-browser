@@ -34,7 +34,7 @@ async function check(browser, width) {
     if (shots) await page.screenshot({ path: path.join(shots, name + '-' + width + '.png'), animations: 'disabled' });
   };
   const get = file => page.evaluate(file => BKStore.io.get('kopi-club/' + file), file);
-  await page.goto('https://workspace.test/app/');
+  await page.goto('https://workspace.test/app/#/board');
   await open();
   const original = await area.inputValue();
   assert.match(original, /\[\[menu\]\]/);

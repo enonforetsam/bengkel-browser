@@ -96,7 +96,8 @@ async function run(browser) {
   assert.equal(await receiver.getByRole('button',{name:'Save a copy'}).count(),0);
   assert.deepEqual(await receiver.evaluate(()=>BKStore.io.list()),[]);
   await click(receiver,'Open my workspace');
-  await receiver.locator('.ws-project').waitFor();
+  await receiver.locator('.bh').waitFor();
+  assert.equal(new URL(receiver.url()).hash,'#/');
   assert.equal(await receiver.evaluate(()=>BengkelBrowser.benches().length),0);
 
   const editor = await open(browser,390,template);

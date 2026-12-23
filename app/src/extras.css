@@ -1,6 +1,6 @@
 /* The views and the quick-start prompt share the existing app tokens. */
 .ex-tabs,.ex-entry,.ex-jump,.ex-top,.ex-facts,.ex-facts span,.ex-line,.ex-name,.ex-link,.ex-free{display:flex;align-items:center}
-.ex-tabs{gap:2px;padding:3px;background:var(--bg);border:1px solid var(--border);border-radius:6px}
+.ex-tabs{gap:2px;padding:3px;background:var(--bg);border:var(--bk-edge) var(--border);border-radius:var(--radius-sm)}
 .ex-tabs .ws-btn{font-size:12px;min-height:34px;padding:6px 9px;color:var(--fg-muted);gap:5px}
 .ex-tabs .ws-btn[aria-pressed=true]{background:var(--surface-2);box-shadow:var(--shadow-sm);color:var(--fg);font-weight:650}
 .ex-tabs .ws-btn[aria-pressed=true] svg{color:var(--accent)}
@@ -11,10 +11,10 @@
 .ws-top>.ws-saved{font-size:11px}
 .ex-intro{text-align:center;margin:18px auto 20px;max-width:810px}
 .ex-intro h1{font:700 clamp(26px,3vw,39px)/1.12 var(--font-display);letter-spacing:-.04em;margin-bottom:19px;text-wrap:balance}
-.ex-entry{padding:8px 9px 8px 18px;gap:14px;max-width:740px;margin:0 auto;border-radius:7px;border:1px solid var(--control-border);background:var(--surface);box-shadow:var(--shadow-sm)}
+.ex-entry{padding:8px 9px 8px 18px;gap:14px;max-width:740px;margin:0 auto;border-radius:var(--radius-md);border:var(--bk-edge) var(--control-border);background:var(--surface);box-shadow:var(--shadow-sm)}
 .ex-entry:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
 .ex-entry>svg{display:none}
-.ex-entry .ws-btn{flex:none;min-height:43px;border-radius:6px}
+.ex-entry .ws-btn{flex:none;min-height:43px;border-radius:var(--radius-sm)}
 .ex-one{appearance:none;background:none;border:0;color:var(--fg);flex:1;min-width:0;resize:none;font:450 16px/1.4 var(--font-ui);padding:9px 0;max-height:140px}
 .ex-one:focus-visible{outline:none}
 .ex-one::placeholder{color:var(--fg-muted);opacity:.95}
@@ -31,18 +31,18 @@
 .ex-facts svg.bk-ic{width:14px;height:14px}
 .ws-task .ex-facts{margin-block:2px}
 .ws-selection{max-width:calc(100vw - 15px)}
-.ex-context{appearance:auto;min-width:58px;max-width:130px;min-height:38px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-2);color:var(--fg);font:500 13px var(--font-ui);padding-inline:7px;cursor:pointer}
-.ex-drop:after{content:"Drop to add to Ideas";position:fixed;inset:72px 15px 15px;background:color-mix(in srgb,var(--surface) 90%,transparent);border:2px dashed var(--accent);border-radius:16px;display:grid;place-items:center;z-index:7;pointer-events:none;font:700 22px var(--font-display)}
+.ex-context{appearance:auto;min-width:58px;max-width:130px;min-height:38px;border:var(--bk-edge) var(--border-strong);border-radius:var(--radius-md);background:var(--surface-2);color:var(--fg);font:500 13px var(--font-ui);padding-inline:7px;cursor:pointer}
+.ex-drop:after{content:"Drop to add to Ideas";position:fixed;inset:72px 15px 15px;background:color-mix(in srgb,var(--surface) 90%,transparent);border:2px dashed var(--accent);border-radius:var(--radius-lg);display:grid;place-items:center;z-index:7;pointer-events:none;font:700 22px var(--font-display)}
 .ex-alt{max-width:880px;margin:32px auto}
 .ex-top{justify-content:space-between;gap:10px;margin-bottom:26px}
 .ex-top h1{font:700 34px var(--font-display);letter-spacing:-.03em;margin-bottom:5px}
 .ex-top button{background:var(--surface);flex:none}
-.ex-free{gap:12px;color:var(--fg-muted);font-size:14px;line-height:1.5;padding:20px;border-radius:14px;background:var(--surface);border:1px dashed var(--border-strong)}
+.ex-free{gap:12px;color:var(--fg-muted);font-size:14px;line-height:1.5;padding:20px;border-radius:var(--radius-lg);background:var(--surface);border:1px dashed var(--border-strong)}
 .ex-free svg{color:var(--ok)}
-.ex-rows{background:var(--surface);border-radius:7px;border:1px solid var(--border-strong);padding:0 12px;margin:0 0 18px}
+.ex-rows{background:var(--surface);border-radius:var(--radius-md);border:var(--bk-edge) var(--border-strong);padding:0 12px;margin:0 0 18px}
 .ex-rows h2{font-size:14px;display:flex;align-items:center;gap:10px;padding:17px 10px}
 .ex-line{border-top:1px solid var(--border);gap:4px;padding:4px 0}
-.ex-name{min-width:0;text-align:left;gap:10px;flex:1;background:none;border:0;border-radius:8px;cursor:pointer;min-height:48px;font:570 15px/1.45 var(--font-ui);padding:8px;color:var(--fg)}
+.ex-name{min-width:0;text-align:left;gap:10px;flex:1;background:none;border:0;border-radius:var(--radius-md);cursor:pointer;min-height:48px;font:570 15px/1.45 var(--font-ui);padding:8px;color:var(--fg)}
 .ex-name>span{flex:1;overflow-wrap:anywhere}
 .ex-name:hover{background:var(--surface-hover)}
 .ex-name small{font:500 12px var(--font-ui);color:var(--fg-muted);min-width:55px;text-align:right}
@@ -52,7 +52,7 @@
 .ex-present .ws-body{flex:1;background:var(--bg)}
 .ex-present .ws-caption{margin:0 auto 0 6px}
 .ex-slide{max-width:min(960px,90vw);width:100%;margin:auto;overflow-wrap:anywhere;padding:30px 0;white-space:pre-wrap;font:450 clamp(17px,2.1vw,26px)/1.5 var(--font-ui)}
-.ex-slide img{display:block;max-width:100%;max-height:40vh;margin:26px auto;border-radius:14px}
+.ex-slide img{display:block;max-width:100%;max-height:40vh;margin:26px auto;border-radius:var(--radius-lg)}
 .ex-slide .ex-eyebrow{font-size:16px;color:var(--accent);font-weight:600}
 .ex-slide h1{font:700 clamp(30px,5.6vw,76px)/1.07 var(--font-display);letter-spacing:-.045em}
 .ex-step{padding-block:4px}

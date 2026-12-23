@@ -1,19 +1,23 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light" data-default-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <!-- Models and workers are loaded locally. Only explicit AI actions use external HTTP endpoints. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' blob:; img-src 'self' data:; worker-src 'self'; connect-src 'self' https://api.anthropic.com https://api.openai.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' blob:; img-src 'self' data:; media-src blob:; worker-src 'self'; connect-src 'self' https://api.anthropic.com https://api.openai.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Bengkel · Visual workspace</title>
-  <meta name="description" content="Turn sticky notes into tasks on the same canvas. Start with Kopi Club or make a project of your own. No account needed.">
+  <meta name="description" content="Plan your day across projects. Work on the same tasks in Board, Canvas, Wiki and Graph. No account needed.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="typography.css">
+  <link rel="stylesheet" href="appearance.css">
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="browser.css">
   <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="board.css">
   <link rel="stylesheet" href="ideas.css">
   <link rel="stylesheet" href="notes.css">
   <link rel="stylesheet" href="assistant.css">
@@ -24,6 +28,20 @@
   <link rel="stylesheet" href="studio.css">
   <link rel="stylesheet" href="live.css">
   <link rel="stylesheet" href="finish.css">
+  <link rel="stylesheet" href="submission.css">
+  <link rel="stylesheet" href="connected.css">
+  <link rel="stylesheet" href="passages.css">
+  <link rel="stylesheet" href="impact.css">
+  <link rel="stylesheet" href="frames.css">
+  <link rel="stylesheet" href="panes.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="workbench.css">
+  <link rel="stylesheet" href="bench-edit.css">
+  <link rel="stylesheet" href="bench-crm.css">
+  <link rel="stylesheet" href="bench-ai.css">
+  <link rel="stylesheet" href="business.css">
+  <link rel="stylesheet" href="interview.css">
+  <link rel="stylesheet" href="memory.css">
   <script src="boot.js"></script>
   <script src="secrets.js" defer></script>
   <script src="brain.js" defer></script>
@@ -34,6 +52,7 @@
   <script src="map.js" defer></script>
   <script src="icons.js" defer></script>
   <script src="ideas.js" defer></script>
+  <script src="wiki.js" defer></script>
   <script src="notes.js" defer></script>
   <script src="assistant.js" defer></script>
   <script src="planner.js" defer></script>
@@ -42,7 +61,34 @@
   <script src="research.js" defer></script>
   <script src="studio.js" defer></script>
   <script src="live.js" defer></script>
+  <script src="file-check.js" defer></script>
+  <script src="submission.js" defer></script>
   <script src="finish.js" defer></script>
+  <script src="reply.js" defer></script>
+  <script src="connected.js" defer></script>
+  <script src="links.js" defer></script>
+  <script src="passages.js" defer></script>
+  <script src="frames.js" defer></script>
+  <script src="inbox.js" defer></script>
+  <script src="impact.js" defer></script>
+  <script src="graph.js" defer></script>
+  <script src="board.js" defer></script>
+  <script src="home.js" defer></script>
+  <script src="bench-ai.js" defer></script>
+  <script src="bench-crm.js" defer></script>
+  <script src="bench-edit.js" defer></script>
+  <script src="workbench.js" defer></script>
+  <script src="business-local.js" defer></script>
+  <script src="business-plan.js" defer></script>
+  <script src="interview-local.js" defer></script>
+  <script src="interview-ai.js" defer></script>
+  <script src="interview.js" defer></script>
+  <script src="business.js" defer></script>
+  <script src="memory-rules.js" defer></script>
+  <script src="memory-core.js" defer></script>
+  <script src="memory-ai.js" defer></script>
+  <script src="memory.js" defer></script>
+  <script src="agent-review.js" defer></script>
   <script src="workspace.js" defer></script>
 </head>
 <body>

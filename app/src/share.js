@@ -125,7 +125,8 @@ window.BKShare = (() => {
     const manual = h('input', 'ws-input');
     manual.type = 'text'; manual.readOnly = true; manual.hidden = true; manual.autocomplete = 'off';
     manual.setAttribute('aria-label', 'Snapshot link');
-    if(api.liveRoom)m.body.append(button('Start live session','users',()=>{m.close();api.liveRoom()},'ws-btn outline'));
+    if(api.liveRoom)m.body.append(h('div','st-row',button('Start live session','users',()=>{m.close();api.liveRoom()},'ws-btn outline'),
+      button('Task replies','message-square',()=>{m.close();api.studio('replies',selected[0])},'ws-btn outline')));
     m.body.append(modes, explanation, h('label', 'share-option', details, 'Include card notes and checklist items'),
       h('div', 'share-summary', count, all), list, note);
     m.footer.append(warning, manual, status);

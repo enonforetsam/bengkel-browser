@@ -201,9 +201,9 @@ async function run(browser, base, w, hgt) {
   check(`${tag}: the assistant recognizes the remembered key`, await page.locator('.as-send').isVisible());
   await dismiss();
   await settings(page, 'chat');
-  check(`${tag}: settings recognizes the remembered key`, (await page.locator('dialog').innerText()).includes('Chat is on'));
+  check(`${tag}: settings recognizes the remembered key`, (await page.locator('dialog[open].bk-dialog').innerText()).includes('Chat is on'));
   await click('Forget key');
-  check(`${tag}: Forget key clears memory and localStorage`, (await page.evaluate(() => localStorage.getItem('bengkel.key'))) === null && (await page.locator('dialog').innerText()).includes('Chat is off'));
+  check(`${tag}: Forget key clears memory and localStorage`, (await page.evaluate(() => localStorage.getItem('bengkel.key'))) === null && (await page.locator('dialog[open].bk-dialog').innerText()).includes('Chat is off'));
   await dismiss();
 
   // key must not be in the stored notes (IndexedDB) either
@@ -229,6 +229,7 @@ async function run(browser, base, w, hgt) {
   await page2.goto(`${base}/app/`); await loaded(page2);
   await settings(page2, 'import');
   await page2.locator('input[type=file][accept*=zip]').setInputFiles(zipPath);
+  await page2.getByRole('button',{name:'Restore as new',exact:true}).click();
   await page2.waitForSelector('dialog .bk-status:has-text("Imported 2 projects")');
   await page2.keyboard.press('Escape');
   check(`${tag}: a fresh browser imports the zip with notes and links`, graphMatches(await page2.evaluate(() => BengkelBrowser.route('GET', '/api/brains/graph'))));
@@ -237,6 +238,7 @@ async function run(browser, base, w, hgt) {
   // importing the same zip again does not overwrite: benches are added next to the old ones
   await settings(page2, 'import');
   await page2.locator('input[type=file][accept*=zip]').setInputFiles(zipPath);
+  await page2.getByRole('button',{name:'Restore as new',exact:true}).click();
   await page2.waitForSelector('dialog .bk-status:has-text("as alpha-2")');
   check(`${tag}: importing again keeps the existing benches (new ids, no overwrite)`, true);
   const independent = await page2.evaluate(async () => {
@@ -261,7 +263,7 @@ async function run(browser, base, w, hgt) {
   await page2.evaluate(() => { localStorage.setItem('other-project', 'untouched'); localStorage.setItem('bengkel.theme', 'dark'); });
   page2.once('dialog', (d) => d.accept());
   await Promise.all([page2.waitForEvent('load'), page2.getByRole('button', { name: 'Erase everything in this browser' }).click()]);
-  await loaded(page2);
+  await page2.locator('.bh').waitFor();
   check(`${tag}: erase clears only Bengkel data`, await page2.evaluate(() => localStorage.getItem('other-project') === 'untouched' && !localStorage.getItem('bengkel.theme') && !window.BengkelBrowser.benches().length));
   await ctx2.close();
 
@@ -328,7 +330,7 @@ async function run(browser, base, w, hgt) {
     for (const [w, h] of [[1440, 900], [390, 844]]) await run(browser, base, w, h);
     // reduced motion
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-    const page = await ctx.newPage(); await page.goto(`${base}/app/#/`); await page.waitForSelector('.ws-project-name'); await page.waitForTimeout(300);
+    const page = await ctx.newPage(); await page.goto(`${base}/app/#/board`); await page.waitForSelector('.ws-project-name'); await page.waitForTimeout(300);
     check('reduced motion: no running animations or transitions', (await page.evaluate(() => document.getAnimations().length)) === 0);
     await ctx.close();
   } finally { await browser.close(); server.close(); }

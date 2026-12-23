@@ -34,7 +34,7 @@ async function check(browser,width) {
     return fs.readFile(await d.path(),'utf8');
   }
   try {
-    await page.goto('https://workspace.test/app/');
+    await page.goto('https://workspace.test/app/#/board');
     await page.locator('[data-studio=builder]').waitFor();
     const subject=await page.evaluate(async()=>{
       const s=await BKWorkspace.previewSample();
@@ -211,7 +211,15 @@ async function check(browser,width) {
     const offline=await browser.newPage();
     await offline.route('**/*',r=>{errors.push(r.request().url());return r.abort();});
     await offline.setContent(html);
+    await offline.evaluate(() => document.fonts.ready);
+    const fonts = await offline.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replaceAll('"','')).sort());
+    assert.deepEqual(fonts, ['Plus Jakarta Sans', 'Space Grotesk'], 'the exported page renders both fonts without a server');
+    assert.match(html, /Space Grotesk Project Authors/);
+    assert.match(html, /Plus Jakarta Sans Project Authors/);
     assert.equal(await offline.evaluate(()=>window.bad),undefined);
+    const logo=await offline.locator('.st-print header span').evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+    const icon=await fs.readFile(path.join(__dirname,'../../web/icon.svg'),'base64');
+    assert.ok(logo.includes('data:image/svg+xml;base64,'+icon),'standalone page embeds the shared mark');
     assert.equal(await offline.locator('img').evaluate(e=>e.naturalWidth),300);
     await offline.close();
     await click('Markdown');

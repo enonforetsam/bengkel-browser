@@ -7,7 +7,7 @@
 'use strict';
 window.BKStore = (() => {
   const DB = 'bengkel-browser', FILES = 'files', HANDLES = 'handles';
-  const { fileLimit, LIMITS } = window.BKZip;
+  const { fileLimit, LIMITS, ITEMS } = window.BKZip;
   const MAX_FILES = LIMITS.files;
   const conflict = () => new Error('This project changed elsewhere. Reload before editing so you keep the other changes.');
   const idb = () => new Promise((res, rej) => {
@@ -40,6 +40,17 @@ window.BKStore = (() => {
   const idbBackend = {
     kind: 'idb', label: 'This browser (IndexedDB)',
     async load() { const rows = (await tx(FILES, 'readonly', (s) => s.getAll())) || []; return new Map(rows.map((r) => [r.path, r.text])); },
+    // A second tab can edit a Markdown file without changing board metadata.
+    matches(expected) {
+      return tx(FILES, 'readonly', store => {
+        const check = { result: true };
+        for (const [path, text] of expected) {
+          const read = store.get(path);
+          read.onsuccess = () => { if (read.result?.text !== text) check.result = false; };
+        }
+        return check;
+      });
+    },
     put(path, text, expected) { return changeFiles(new Map([[path, text]]), expected); },
     putMany: changeFiles,
     del(paths, expected) { return changeFiles(new Map(paths.map((p) => [p, undefined])), expected); },
@@ -58,11 +69,12 @@ window.BKStore = (() => {
         const out = new Map(); let n = 0;
         const walk = async (d, prefix, depth) => {
           for await (const [name, h] of d.entries()) {
-            if (n >= MAX_FILES) return;
             if (h.kind === 'directory') { if (depth < 2 && !name.startsWith('.')) await walk(h, `${prefix}${name}/`, depth + 1); continue; }
-            if (!(/\.md$/i.test(name) || (depth === 1 && name === '.bengkel-bench.json'))) continue;
+            if (!(/\.md$/i.test(name) || (depth === 1 && (name === '.bengkel-bench.json' || name === ITEMS)))) continue;
+            if (n >= MAX_FILES) throw new Error('This folder contains more than 3,000 project files. Choose a smaller folder.');
             const f = await h.getFile();
             if (f.size > fileLimit(name)) {
+              if (name === ITEMS) throw new Error('Project items exceed 24 MiB. Your files are unchanged.');
               if (name === '.bengkel-bench.json') throw new Error('A project exceeds the 8 MB size limit. Its files are unchanged.');
               continue;
             }
@@ -71,6 +83,14 @@ window.BKStore = (() => {
         };
         await walk(root, '', 0);
         return out;
+      },
+      async matches(expected) {
+        for (const [path, text] of expected) {
+          const { dir, name } = await handleOf(root, path, false);
+          const file = await (await dir.getFileHandle(name)).getFile();
+          if (file.size > fileLimit(path) || await file.text() !== text) return false;
+        }
+        return true;
       },
       async put(path, text, expected) {
         const write = async () => {
@@ -86,7 +106,19 @@ window.BKStore = (() => {
         };
         return navigator.locks ? navigator.locks.request('bengkel.file.' + path, write) : write();
       },
+      // Folders lack multi-file transactions. Check all paths for known
+      // conflicts before writing. Each put checks again under its file lock.
       async putMany(files, expected) {
+        for (const path of files.keys()) {
+          let content;
+          try {
+            const {dir, name} = await handleOf(root, path, false);
+            const f = await (await dir.getFileHandle(name)).getFile();
+            if (f.size > fileLimit(path)) throw conflict();
+            content = await f.text();
+          } catch (e) { if (e.name !== 'NotFoundError') throw e; }
+          if (content !== expected.get(path)) throw conflict();
+        }
         for (const [path, text] of files) await this.put(path, text, expected);
       },
       // Removing a project from a linked folder only marks its metadata hidden.

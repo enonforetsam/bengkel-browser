@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 212" fill="#192f56">
+  <title>After dark, a Kuala Lumpur urban studies report</title>
+  <defs>
+    <pattern id="screen" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#87b2f5"/>
+      <path d="M0 0h2v2H0zM2 2h2v2H2Z"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="212" fill="#dfeaff"/>
+  <path stroke="#7998cb" stroke-dasharray="4 4" d="M0 44h600M0 160h600M38 0v212M562 0v212M416 0v212"/>
+  <path stroke="#192f56" stroke-width="1.5" d="M27 44h22M38 33v22M27 160h22M38 149v22M551 44h22M562 33v22M551 160h22M562 149v22M411 44h10M416 39v10M411 160h10M416 155v10"/>
+  <g font-family="monospace" font-size="12" letter-spacing="1.5">
+    <text x="52" y="29">URBAN STUDIES &#183; 04</text>
+    <text x="548" y="29" text-anchor="end">FIELD REPORT</text>
+  </g>
+  <text x="50" y="133" font-family="Georgia, 'Times New Roman', serif" font-size="90" letter-spacing="-4.5" textLength="347" lengthAdjust="spacingAndGlyphs">After dark</text>
+  <g transform="translate(489 102)">
+    <circle r="45" fill="url(#screen)"/>
+    <path d="M0-45a45 45 0 0 0 0 90Z"/>
+    <circle r="44" fill="none" stroke="#192f56" stroke-width="2"/>
+    <path d="M-56 0h112M0-53V53" stroke="#192f56" stroke-width="1.5"/>
+    <path d="M-7-15h14v30H-7z" fill="#dfeaff"/>
+    <path d="M-18-3v6h36v-6z" fill="#dfeaff"/>
+    <path d="M-14 0H14M0-11V11" stroke="#192f56" stroke-width="1.5"/>
+  </g>
+  <text x="52" y="190" font-family="sans-serif" font-weight="bold" font-size="14" letter-spacing="4">KUALA LUMPUR</text>
+  <path fill="none" stroke="#192f56" stroke-width="1.5" d="M374 186h143l8-7h23M403 180v12M452 180v12"/>
+  <circle cx="374" cy="186" r="4"/><circle cx="548" cy="179" r="4"/>
+</svg>

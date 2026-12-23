@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#f28a2e"/><path d="M48.15 28.62 L53.70 28.39 L53.70 35.61 L48.15 35.38 L45.81 41.03 L49.90 44.79 L44.79 49.90 L41.03 45.81 L35.38 48.15 L35.61 53.70 L28.39 53.70 L28.62 48.15 L22.97 45.81 L19.21 49.90 L14.10 44.79 L18.19 41.03 L15.85 35.38 L10.30 35.61 L10.30 28.39 L15.85 28.62 L18.19 22.97 L14.10 19.21 L19.21 14.10 L22.97 18.19 L28.62 15.85 L28.39 10.30 L35.61 10.30 L35.38 15.85 L41.03 18.19 L44.79 14.10 L49.90 19.21 L45.81 22.97Z" fill="#1a0f05"/><circle cx="32" cy="32" r="7.5" fill="#f28a2e"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Bengkel</title>
+  <path fill="#345FFF" d="M5 15Q5 4 16 4H29V18Q29 30 17 30H5ZM33 4H42A13 13 0 0 1 42 30Q33 30 33 20Z"/>
+  <path fill="#1BC5A9" d="M5 34H17Q29 34 29 46V60H16Q5 60 5 49Z"/>
+  <path fill="#163FAC" d="M33 44Q33 34 43 34H46A13 13 0 0 1 46 60H33Z"/>
+</svg>

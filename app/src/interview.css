@@ -1,0 +1,103 @@
+/* Interview alongside the running business profile. */
+.bi-tools,.bi-state,.bi-tag,.bi-method,.bi-line,.bi-device,.bi-options,.bi-hint p{display:flex;align-items:center;gap:10px}
+.bi-tools{margin-left:auto;font-size:13px;color:var(--fg-muted)}
+.bi-state{color:var(--ok);gap:7px}
+.bi-tools .ws-btn,.bi-actions .ws-btn:not(.main),.bi-method .ws-btn,.bi-form .bi-early{color:var(--accent);font-weight:600}
+.bi-tools .ws-btn{color:var(--fg-muted)}
+.bi-interview{padding-block:44px;min-height:calc(95dvh - 86px)}
+.bi-tag{font-size:14px;font-weight:660;letter-spacing:.002em;color:var(--accent);margin-bottom:18px}
+.bi-form h1{font-size:clamp(42px,4.2vw,62px);line-height:1.075}
+.bi-form h1.bi-question{font-size:clamp(36px,3.5vw,51px);line-height:1.12}
+.bi-form .bs-lede{margin:16px 0 24px;max-width:48ch}
+.bi-form .ws-label{margin:0;gap:7px;font-size:14px;font-weight:630;color:var(--fg)}
+.bi-form .ws-input{font:480 16px/1.5 var(--font-ui);min-height:52px;padding:13px 15px;border-radius:var(--radius-md);background:var(--surface-2);color:var(--fg);border:var(--bk-edge) var(--border-strong);width:100%;max-width:100%}
+.bi-form .ws-input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.bi-link{display:flex;align-items:flex-end;gap:8px;margin-top:15px}
+.bi-link label{flex:1}
+.bi-link .ws-btn{min-height:52px;font-size:14px}
+.bi-form .bi-content>.ws-btn{font-size:13px;color:var(--accent);padding-left:2px}
+.bi-source{margin-top:12px}
+.bi-source small{font-size:12px;color:var(--fg-muted)}
+.bi-source button{padding-inline:4px;color:var(--accent);font-size:13px;flex:none}
+.bi-actions{padding-block:16px;border-bottom:1px solid var(--border)}
+.bi-actions .ws-btn:first-child{padding-left:0}
+.bi-actions .ws-btn{font-size:14px;padding-inline:8px;min-width:44px}
+.bi-link .ws-btn:disabled{cursor:default;opacity:.65}
+.bw .bw-filters .ws-btn{min-width:44px}
+.bi-method{justify-content:space-between;gap:6px;color:var(--fg-muted);font-size:13px;margin-top:6px}
+.bi-method .ws-btn{font-size:13px;padding-inline:4px}
+.bi-device,.bi-hint p{gap:7px}
+.bi-device svg,.bi-method svg,.bi-hint svg{width:16px;flex:none}
+.bi-hint p{margin:6px 0 0;color:var(--fg-muted);font-size:13px}
+.bi-options{flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.bi-options .ws-btn{font-size:14px;text-align:left;white-space:normal;line-height:1.35;padding:10px 15px}
+.bi-options .ws-btn[aria-pressed=true]{color:var(--accent);background:var(--accent-tint);border-color:var(--accent)}
+.bi-wait{color:var(--accent);font-size:14px;font-weight:600;gap:8px}
+.bi-content[inert]{opacity:.6}
+.bi-form .bi-tag svg{flex-shrink:0}
+.bi-sheet{padding:clamp(28px,3.6vw,55px)}
+.bi-sheet .bs-demo-paper{padding-bottom:16px}
+.bi-sheet .bs-demo-top{min-height:120px}
+.bi-line{border-top:1px solid var(--border);padding:12px 0;gap:14px;min-height:73px}
+.bi-line small,.bi-line strong{display:block}
+.bi-line small{font-size:14px;font-weight:630}
+.bi-line strong{font-size:13px;font-weight:480;color:var(--fg-muted);margin-top:2px;line-height:1.45}
+.bi-line.filled small{font-size:12px;color:var(--fg-muted)}
+.bi-line.filled strong{font-size:15px;color:var(--fg);font-weight:600}
+.bi-line .bs-icon{background:var(--surface-sunk);color:var(--fg-muted)}
+.bi-line.here .bs-icon{background:var(--accent-tint);color:var(--accent)}
+.bi-line.here small{color:var(--accent)}
+.bi-line.filled .bs-icon{background:var(--ok-tint);color:var(--ok)}
+.bs-attributes .bi-url:first-letter{text-transform:none}
+.bi-interview [hidden],.bi-tools [hidden],.bs-examples[hidden]{display:none}
+@media(max-width:1000px){
+  .bi-sheet{padding:24px}
+  .bi-form .ws-btn.main{padding-inline:14px}
+}
+@media(max-width:860px){
+  .bi-interview{padding-block:30px}
+  .bi-form h1{font-size:42px}
+  .bi-form h1.bi-question{font-size:36px}
+  .bi-method{margin-top:2px}
+  .bi-state{font-size:12px}
+  .bi-tools{gap:6px}
+}
+@media(max-width:660px){
+  .bs-head:has(.bi-tools){flex-wrap:wrap;gap:0 8px}
+  .bi-tools{order:3;justify-content:space-between;margin:0;width:100%}
+  .bi-tools:has(button[hidden]){display:none}
+  .bi-tools .ws-btn{font-size:12px}
+  .bi-tag{margin-bottom:13px}
+  .bi-form h1,.bi-form h1.bi-question{font-size:clamp(30px,8.6vw,38px)}
+  .bi-form .bs-lede{margin:12px 0 19px;font-size:15px}
+  .bi-sheet{padding:20px}
+  .bi-options .ws-btn{font-size:13px;padding:8px 12px}
+  .bi-form .ws-input{padding:12px;font-size:16px;min-height:48px}
+  .bi-actions{gap:4px;padding-block:12px}
+  .bi-actions .ws-btn{padding-inline:5px;font-size:13px}
+  .bi-actions .ws-btn.main{font-size:13px;padding-inline:12px}
+  .bi-link .ws-btn{min-height:48px;font-size:13px;padding-inline:10px}
+  .bi-link .ws-btn svg{display:none}
+  .bi-hint p,.bi-method,.bi-form .bi-content>.ws-btn{font-size:12px}
+  .bi-sheet .bs-demo-top{min-height:88px}
+}
+@media(max-width:370px){
+  .bi-link{align-items:stretch;flex-direction:column}
+  .bi-actions .ws-btn:first-child svg{display:none}
+  .bi-actions .ws-btn.main{font-size:12px}
+  .bi-early{font-size:12px}
+}
+/* Keep the source beside the owner's answers, with the evidence available on demand. */
+.bi-finding{padding:14px 16px;background:var(--surface);border:var(--bk-edge) var(--border-strong);border-radius:var(--radius-lg);margin-bottom:22px;line-height:1.5;overflow-wrap:anywhere}
+.bi-finding strong,.bi-evidence summary{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:13px;font-weight:650}
+.bi-finding p{margin:6px 0 0;font-size:15px}
+.bi-finding+.bi-question{font-size:clamp(28px,3vw,43px)}
+.bi-evidence{border-top:1px solid var(--border);overflow-wrap:anywhere}
+.bi-evidence summary{cursor:pointer;min-height:44px}
+.bi-evidence summary::after{content:'+';font-size:18px;margin-left:auto}
+.bi-evidence[open] summary::after{content:'−'}
+.bi-evidence a{display:block;color:var(--accent);font-size:13px;padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+.bi-evidence p{white-space:pre-wrap;font-size:13px;max-height:240px;overflow:auto;color:var(--fg-muted);margin:8px 0 14px}
+.bi-wait{margin:12px 0;border-top:1px solid var(--border);padding-top:10px}
+.bi-form .bkc-usage{margin-top:8px}
+@media(max-width:520px){.bi-finding{padding:12px;margin-bottom:16px}.bi-finding p{font-size:14px}.bi-actions{flex-wrap:wrap}.bi-actions .ws-spacer{display:none}}

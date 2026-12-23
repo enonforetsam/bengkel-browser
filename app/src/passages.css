@@ -1,0 +1,27 @@
+/* Search and revision detail follow the same theme as the Wiki paper. */
+.pg-group { display:block; padding:var(--space-3) var(--space-2) var(--space-1); font-size:var(--text-sm); overflow-wrap:anywhere }
+.wk-tree .pg-hit { display:grid; grid-template-columns:auto minmax(0,1fr); text-align:left; align-items:baseline }
+.pg-hit small { grid-column:2; font-weight:400; color:var(--fg-muted); line-height:1.45 }
+.pg-match { background:var(--accent-tint); outline:4px solid var(--accent-tint); border-radius:var(--radius-sm) }
+.pg-include { padding:var(--space-2) var(--space-3); background:var(--accent-tint) }
+.pg-include .ws-btn { color:var(--accent); font-size:var(--text-sm); padding-inline:0 }
+.pg-totals { display:block; margin-bottom:var(--space-2) }
+.pg-recovery:not(:empty) { display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; background:var(--accent-tint); padding:var(--space-2); border-radius:var(--radius-md) }
+.pg-source,.pg-choice .ws-body,.pg-history .ws-body { min-width:0; overflow-wrap:anywhere }
+.pg-source summary { cursor:pointer; padding-block:var(--space-2); font-weight:550 }
+.pg-source[open] summary { color:var(--accent) }
+.pg-changes { display:grid; gap:var(--space-2); grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr)) }
+.pg-changes>small { grid-column:1/-1 }
+.pg-change { min-width:0; padding-block:var(--space-2) }
+.pg-change pre,.pg-read { background:var(--bg); color:var(--fg); font:var(--text-sm)/1.6 var(--font-ui); overflow-wrap:anywhere; max-height:32dvh; white-space:pre-wrap; padding:var(--space-3); overflow:auto; border-radius:var(--radius-sm) }
+.pg-change:last-child pre { background:var(--accent-tint) }
+.pg-choice .ws-input,.pg-history .ws-input { max-width:100%; min-width:0 }
+@media(max-width:760px),(pointer:coarse) {
+  .wk-block:has(>.ws-tool) { padding-inline-end:44px; min-height:44px }
+  .wk-block>.ws-tool { display:inline-flex; min-width:44px; min-height:44px; top:0; right:0; opacity:1; color:var(--fg-muted) }
+  .wk-block>.ws-tool svg { width:16px; height:16px }
+  .wk-block .pg-inline { width:100%; max-width:100%; font-size:16px; line-height:1.55; resize:vertical }
+  .wk-block:has(.pg-inline) .wk-row { justify-content:flex-end; flex-wrap:wrap }
+  .wk-block .wk-live-task input { margin:0; width:22px; height:22px }
+  .wk-block .wk-live-task .wk-page { padding-inline:0; min-width:min(80px,100%) }
+}

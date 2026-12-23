@@ -288,6 +288,11 @@ window.BKStudio = (() => {
       const listSection = panel(selection,list);
       const content = panel(h('div','st-pair',field('Format',type),field('Project title',name)),
         explanation,notice,options,caption,listSection);
+      const replies = (paste=false)=>{
+        const id=included()[0]?.id;
+        m.close();BKReply.open(api,id,paste);
+      };
+      content.prepend(row(button('Task replies','users',()=>replies()),button('Paste a reply','message-square',()=>replies(true))));
       const saved = cards.find(c=>c.id===savedCardId);
       if (saved) content.prepend(h('div','st-saved',h('strong','',initialFormat?'Saved in '+stages[saved.status]:'From Today'),h('span','',saved.title)));
       const included = () => picked.filter(r=>!r.label.hidden && r.box.checked).map(r=>r.c);
@@ -470,11 +475,20 @@ window.BKStudio = (() => {
     await result.decode();
     return result;
   }
-  function printStyles() {
+  async function printStyles() {
     // Only the self-contained print rules belong to the standalone page.
     const sheet = Array.from(document.styleSheets).find(s=>s.href && new URL(s.href).pathname.endsWith('/studio.css'));
     const rules = Array.from(sheet?.cssRules || []).filter(r=>r.selectorText?.startsWith('.st-print'));
-    return 'body{margin:auto;max-width:780px;background:#191915}'+rules.map(r=>r.cssText).join('\n');
+    // The offline worker caches this build asset. A missing asset should
+    // still allow the user to download a readable copy with system fonts.
+    let fonts = '';
+    try {
+      const response = await fetch('case-study-fonts.css');
+      if (response.ok && response.headers.get('content-type')?.startsWith('text/css')) {
+        fonts = (await response.text()).replace(/</g,'\\3c ');
+      }
+    } catch { /* Offline without a cached font sheet. */ }
+    return fonts+'body{margin:auto;max-width:780px;background:#142d60}'+rules.map(r=>r.cssText).join('\n');
   }
   async function article(h, name, groups) {
     const story = h('article','st-print',h('header','',h('span','','Bengkel / Case study'),h('h1','',name)));
@@ -492,10 +506,10 @@ window.BKStudio = (() => {
         section.append(work);
       }
     }
-    const policy = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+    const policy = "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
     const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
       '<meta http-equiv="Content-Security-Policy" content="'+policy+'">'+h('title','',name).outerHTML+
-      '<style>'+printStyles()+'</style></head><body>'+story.outerHTML+'</body></html>';
+      '<style>'+await printStyles()+'</style></head><body>'+story.outerHTML+'</body></html>';
     return [
       {label:'Web page',ext:'HTML',name:'bengkel-case-study.html',type:'text/html',text:html,preview:story},
       {label:'Markdown',ext:'MD',name:'bengkel-case-study.md',type:'text/markdown',text:blocks.join('\n\n')}

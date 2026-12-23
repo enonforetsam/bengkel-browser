@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 212" fill="#162f5b">
+  <title>Petronas Twin Towers and KL Tower at night</title>
+  <defs>
+    <pattern id="dusk" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#375fc1"/>
+      <path d="M0 0h2v2H0zM2 2h2v2H2Z"/>
+    </pattern>
+    <pattern id="mist" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#375fc1"/>
+      <path fill="#acf0e1" d="M0 0h1.7v1.7H0zM2 2h1.7v1.7H2Z"/>
+    </pattern>
+    <pattern id="glass" width="16" height="21" patternUnits="userSpaceOnUse">
+      <path fill="#acf0e1" d="M0 0h4v3H0zM6 6h4v3H6zM0 12h4v3H0z"/>
+      <path fill="#375fc1" d="M6 0h4v3H6zM0 6h4v3H0zM6 12h4v3H6zM12 6h4v3h-4z"/>
+    </pattern>
+    <pattern id="floors" width="5" height="6" patternUnits="userSpaceOnUse">
+      <rect width="5" height="6"/>
+      <rect width="5" height="2.8" fill="#acf0e1"/>
+    </pattern>
+    <path id="star" fill="#acf0e1" d="M0-6 1-1 6 0 1 1 0 6-1 1-6 0-1-1Z"/>
+    <g id="tower">
+      <path d="M-25 191v-74h4V87h4V65h4V53h4V43h5V30l4-8 4 8v13h5v10h4v12h4v22h4v30h4v74Z"/>
+      <path d="M0 8v31" stroke="#162f5b" stroke-width="2"/>
+      <circle cy="9" r="2.3" fill="#acf0e1"/>
+      <path fill="url(#floors)" d="M-22 188v-68h4V89h4V66h4V55h3V44h4V32H2v12h4v11h4v11h4v23h4v31h4v68Z"/>
+      <path d="M3 44h4v10h3v11h5v22h4v30h5v74H4V120h-5V90h4Z" fill="url(#dusk)"/>
+      <path d="M-8 55h2v128h-2zM7 55h2v128H7zM-17 90h3v93h-3Z"/>
+      <path d="M-11 53h22M-16 66h32M-20 87h40M-24 117h48M-25 151h50" stroke="#162f5b" stroke-width="3"/>
+      <path d="M-10 52H5M-14 64H5M-18 85H5M-22 115H5M-22 149H5" stroke="#acf0e1" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="600" height="212"/>
+  <path fill="url(#dusk)" d="M0 54 72 50 115 53 236 37 329 43 501 23 600 35V212H0Z"/>
+  <path fill="#375fc1" d="M0 79 119 86 234 70 341 76 483 60 600 63V212H0Z"/>
+  <path fill="url(#mist)" d="M0 128 88 118 158 123 266 90 368 96 600 85V212H0Z"/>
+  <circle cx="346" cy="93" r="73" fill="#acf0e1"/>
+  <path fill="url(#mist)" d="M255 80h42v3h-42zM228 87h100v2H228zM391 61h82v3h-82zM402 55h37v2h-37Z"/>
+  <use href="#star" x="43" y="27"/><use href="#star" x="204" y="32"/><use href="#star" x="121" y="59"/><use href="#star" x="269" y="14"/><use href="#star" x="454" y="36"/><use href="#star" x="568" y="18"/>
+  <path fill="#acf0e1" d="M21 72h3v3h-3zM78 13h3v3h-3zM184 57h3v3h-3zM244 49h3v3h-3zM366 8h3v3h-3zM413 23h3v3h-3zM513 40h3v3h-3zM537 12h3v3h-3zM96 31h3v3h-3Z"/>
+  <path fill="#375fc1" d="M0 176v-48h61v14h31v-22h25v14h80v-25h21v23h32v-7h28v-16h32v42h95v-39h23v-12h28v38h48v-24h71v23h25v75H0Z"/>
+  <!-- KL Tower observation deck and mast -->
+  <path d="M141 191l8-93-13-14v-7h5v-7h7V56h3V28h3v28h3v14h7v7h5v7l-13 14 8 93Z"/>
+  <path stroke="#acf0e1" stroke-width="2.5" d="M139 81h27M145 74h14M148 94h9M152 100l-5 58"/>
+  <path d="M0 212V85l36 10v64h23v-40h23V97h7v-7h12v7h9v50h19v-19h40v21h15v-30h32v39h11v-47l24-17v17h10v48h20v53Z"/>
+  <path fill="url(#glass)" d="M3 103h27v76H3zM62 122h17v40H62zM86 107h20v54H86zM134 132h30v39h-30zM190 125h21v41h-21zM234 115h21v49h-21Z"/>
+  <use href="#tower" x="306"/><use href="#tower" x="386"/>
+  <path d="M326 114h40v10h-40Z"/>
+  <path stroke="#acf0e1" stroke-width="2" d="M327 118h38"/>
+  <path fill="none" stroke="#162f5b" stroke-width="3" d="M328 144l13-21h10l13 21"/>
+  <path d="M416 212v-74h31V86l21-16 15 12v68h16v-37h20V96h18v49h16V76h30v48h17v88Z"/>
+  <path fill="url(#glass)" d="M420 143h22v32h-22zM453 94h25v79h-25zM504 119h12v57h-12zM522 102h9v66h-9zM557 83h20v88h-20Z"/>
+  <path d="M0 212v-46h98v18h33v-11h49v14h18v-16h49v-18h30v20h46v-7h42v7h42v-17h30v14h56v10h40v-30h67v62Z"/>
+  <path fill="#acf0e1" d="M0 173h56v2H0zM237 178h26v2h-26zM294 181h62v2h-62zM366 181h43v2h-43zM422 175h26v2h-26zM540 157h60v2h-60Z"/>
+  <path fill="url(#dusk)" d="M0 195h600v17H0Z"/>
+  <path stroke="#acf0e1" stroke-width="2" d="M9 198h34m17 5h50m31-5h12m3 6h23m72-7h93m-53 8h44m12-4h32m-19 6h52m-23-10h38m46 4h48m33 4h21"/>
+</svg>

@@ -9,10 +9,14 @@ const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
 const pageSource = read('app/src/index.html').replace(/<script[^>]*><\/script>/g, '')
-  .replace(/<link[^>]*(?:workspace|ideas|notes|planner|share|extras|research|studio|live|finish)\.css[^>]*>/g, '')
+  .replace(/<link[^>]*(?:workspace|ideas|notes|planner|share|extras|research|studio|live|finish|submission|board|connected|passages|impact|frames|workbench|bench-edit|bench-crm|bench-ai|business|interview|memory|connect)\.css[^>]*>/g, '')
   .replace('</body>', '<script src="secrets.js"></script><script src="chat.js"></script><script src="icons.js"></script><script src="assistant.js"></script></body>');
 const files = {
   '/': pageSource,
+  '/typography.css': read('web/typography.css'),
+  '/appearance.css': read('web/appearance.css'),
+  '/panes.css': read('app/src/panes.css'),
+  '/home.css': read('app/src/home.css'),
   '/app.css': read('web/app.css'),
   '/browser.css': read('app/src/browser.css'),
   '/assistant.css': read('app/src/assistant.css'),
@@ -41,6 +45,8 @@ async function check(browser, width, theme) {
   await page.route('**/*', async route => {
     const req = route.request(), { pathname, hostname } = new URL(req.url());
     if (hostname === 'assistant.test') {
+      if (/^\/fonts\/[\w.-]+\.woff2$/.test(pathname) || pathname === '/icon.svg')
+        return route.fulfill({ path: path.join(__dirname, '../../web', pathname) });
       if (/^\/fonts\/[\w.-]+\.woff2$/.test(pathname) || pathname === '/icon.svg') {
         return route.fulfill({ path: path.join(__dirname, '../../web', pathname) });
       }
@@ -113,6 +119,7 @@ async function check(browser, width, theme) {
   }
   await click('Plan tasks');
   await click('Add API key');
+  await page.getByRole('button',{name:'Send',exact:true}).waitFor();
   await page.getByLabel('Message').fill('Keep it small');
   await page.locator('.as-preview summary').click();
   const preview = await page.locator('.as-preview pre').innerText();

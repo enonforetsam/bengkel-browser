@@ -7,7 +7,7 @@
 .rs-row,.rs-toolbar,.rs-source-row{display:flex;gap:6px;align-items:center}
 .rs-row,.rs-toolbar{flex-wrap:wrap}
 .rs-library a{text-decoration:none}
-.rs-empty{display:grid;gap:7px;background:var(--bg);padding:28px;border-radius:6px;border:1px dashed var(--border-strong)}
+.rs-empty{display:grid;gap:7px;background:var(--bg);padding:28px;border-radius:var(--radius-sm);border:1px dashed var(--border-strong)}
 .rs-empty svg{width:26px;height:26px;margin-bottom:7px;color:var(--accent)}
 .rs-source-row{border-top:1px solid var(--border);padding:5px 0}
 .rs-source-row input{width:19px;height:19px;accent-color:var(--accent-fill);flex:none;cursor:pointer}
@@ -23,7 +23,7 @@
 .rs-layout .rs-side{max-height:min(69dvh,800px);overflow:auto;overscroll-behavior:contain;padding:3px}
 .rs-history:empty,.rs-side>.ws-hint:empty{display:none}
 .rs-sample,.rs-clipping p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:14px}
-.rs-sample{border-left:2px solid var(--border-strong);padding:6px 12px;color:var(--fg-muted);max-height:135px;overflow:auto;flex:none}
+.rs-sample{padding:6px 0;color:var(--fg-muted);max-height:135px;overflow:auto;flex:none}
 .rs-picked{color:var(--fg);border-color:var(--accent);background:var(--accent-tint)}
 .rs-clipping{border-top:1px solid var(--border);padding:4px 0 14px}
 .rs-clipping p{font-size:13px;max-height:9em;overflow:auto}
@@ -32,14 +32,14 @@
 .rs-evidence>.ws-btn{justify-self:start;color:var(--accent)}
 .rs-evidence small:empty{display:none}
 .rs-clipping .rs-linked{display:block;margin-top:6px;color:var(--accent)}
-.rs-sheet{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:var(--bg)}
+.rs-sheet{min-width:0;overflow:hidden;border:var(--bk-edge) var(--border);border-radius:var(--radius-sm);background:var(--bg)}
 .rs-toolbar{padding:4px 10px;justify-content:space-between;border-bottom:1px solid var(--border);color:var(--fg-muted);font-size:13px}
 .rs-toolbar:empty{display:none}
 .rs-toolbar .rs-row{gap:3px}
 .rs-toolbar input{padding:4px 6px;min-height:32px;width:4.3em;text-align:center;font-variant-numeric:tabular-nums}
 .rs-view{max-height:min(62dvh,750px);min-height:220px;overflow:auto;overscroll-behavior:contain;padding:10px}
 .rs-text,.rs-paper{color:#1c1a17;background:#fff;user-select:text;-webkit-user-select:text;box-shadow:var(--shadow-sm)}
-.rs-text{padding:clamp(14px,3vw,36px);white-space:pre-wrap;overflow-wrap:anywhere;font:400 17px/1.7 Georgia,serif}
+.rs-text{padding:clamp(14px,3vw,36px);white-space:pre-wrap;overflow-wrap:anywhere;font:400 17px/1.7 var(--font-ui)}
 .rs-paper{position:relative;margin:auto}
 .rs-paper canvas{display:block;width:100%;height:100%}
 .rs-layer{position:absolute;inset:0;overflow:clip;line-height:1;transform-origin:0 0;forced-color-adjust:none;

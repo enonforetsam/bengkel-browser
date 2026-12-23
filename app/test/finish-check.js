@@ -54,7 +54,7 @@ async function check(browser,width){
   const waitCard=(id,title,key,value)=>page.waitForFunction(({id,title,key,value})=>
     BKWorkspace.read(id).cards.find(c=>c.title===title)?.[key]===value,{id,title,key,value});
   try{
-    await page.goto(app.href);
+    await page.goto(app.href+'#/board');
     await click('Start planning');
     await page.locator('.pl-prompt').fill('Project: Demo day\nSketch flow\nPublish proposal\nTest icons');
     await click('Preview plan');
@@ -173,7 +173,11 @@ async function check(browser,width){
     await label('Checklist item').fill('Verify links');
     assert(await modal.locator('.fn-fields').evaluate(el=>el.open),'review opens evidence fields');
     await modal.getByLabel('Evidence card').selectOption({label:'Test icons'});
-    await backToChecks();
+    await click('Save',modal);
+    const override=page.locator('.bd-guard[open]');
+    await expectText(override,/Waiting for Sketch flow/);
+    await click('Move anyway',override);
+    await page.locator('.fn-review[open]').waitFor();
     assert.equal(await label('Reviewed by').inputValue(),'HK');
     await expectText(modal,/Waiting for Sketch flow/);
     await expectText(modal,/checklist items left/);
@@ -208,6 +212,7 @@ async function check(browser,width){
     const [download]=await Promise.all([page.waitForEvent('download'),menu('Download backup')]);
     await menu('Import backup');
     await modal.locator('input[type=file][accept*=zip]').setInputFiles({name:'demo.zip',mimeType:'application/zip',buffer:fs.readFileSync(await download.path())});
+  await page.getByRole('button',{name:'Restore as new',exact:true}).click();
     await expectText(modal,/Imported 1 project/);
     await page.keyboard.press('Escape');
     await modal.waitFor({state:'hidden'});

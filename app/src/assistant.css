@@ -18,7 +18,7 @@
 .as-modes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-2) }
 .as-modes .bk-btn { white-space:normal; padding:var(--space-1); line-height:var(--leading-snug) }
 .as-modes .bk-btn[aria-pressed=true] { color:var(--accent); background:var(--accent-tint); border-color:var(--accent) }
-.as-dialog textarea { display:block; width:100%; resize:vertical; padding:var(--space-3); background:var(--surface-2); color:var(--fg); border:1px solid var(--control-border); border-radius:var(--radius-md); font:var(--text-base)/var(--leading-body) var(--font-ui) }
+.as-dialog textarea { display:block; width:100%; resize:vertical; padding:var(--space-3); background:var(--surface-2); color:var(--fg); border:var(--bk-edge) var(--control-border); border-radius:var(--radius-md); font:var(--text-base)/var(--leading-body) var(--font-ui) }
 .as-dialog textarea[readonly], .as-preview pre { background:var(--bg); border-color:var(--border-strong) }
 .as-dialog textarea::placeholder { opacity:1; color:var(--fg-muted) }
 .as-preview, .as-notice, .as-status, .as-reply { font-size:var(--text-sm); line-height:var(--leading-body) }

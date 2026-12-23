@@ -16,6 +16,7 @@ async function run(browser, shots) {
       <section class="ws-lane" data-lane="running">Doing<button class="ws-title">Task</button></section>
       <section class="ws-lane" data-lane="built">Done</section>
     </div></main></div></body></html>`);
+  await page.addStyleTag({path: path.resolve(src, '../../web/appearance.css')});
   await page.addStyleTag({path: path.resolve(src, '../../web/app.css')});
   await page.addStyleTag({path: path.join(src, 'workspace.css')});
   await page.addStyleTag({path: path.join(src, 'ideas.css')});

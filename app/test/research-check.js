@@ -52,7 +52,7 @@ async function test(browser) {
     requests.push(url.pathname);
     return route.continue();
   });
-  await page.goto(app.href);
+  await page.goto(app.href+'#/board');
   await page.locator('.ws-project-name').first().waitFor();
   assert(!requests.some(p => p.includes('/research/')), 'Readers are lazy loaded');
   const pdf = makePDF();

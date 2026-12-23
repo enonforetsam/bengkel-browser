@@ -8,9 +8,15 @@
   const enc = new TextEncoder(), dec = new TextDecoder('utf-8', { fatal: false });
   const TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   const crc32 = (b) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = TABLE[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-  const LIMITS = { files: 3000, file: 2 * 1024 * 1024, project: 8 * 1024 * 1024, total: 40 * 1024 * 1024 };
-
-  const fileLimit = (path) => path.split('/').at(-1) === '.bengkel-bench.json' ? LIMITS.project : LIMITS.file;
+  const ITEMS = '.bengkel-items.json';
+  const MiB = 1024 * 1024;
+  // Binary sources are encoded once inside the project’s item collection.
+  const LIMITS = { files: 3000, file: 2 * MiB, project: 8 * MiB, source: 10 * MiB, items: 24 * MiB, total: 40 * MiB };
+  function fileLimit(path) {
+    const name = path.split('/').at(-1);
+    if (name === ITEMS) return LIMITS.items;
+    return name === '.bengkel-bench.json' ? LIMITS.project : LIMITS.file;
+  }
 
   // entries: [{ path, text }] → Uint8Array
   function makeZip(entries, date = new Date()) {
@@ -85,5 +91,5 @@
     }
     return out;
   }
-  return { makeZip, readZip, crc32, LIMITS, fileLimit };
+  return { makeZip, readZip, crc32, LIMITS, fileLimit, ITEMS };
 });

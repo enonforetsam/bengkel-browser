@@ -1,8 +1,8 @@
 'use strict';
 // Attachments stay in the same browser store. External links open only on click.
 window.BKExtras=(()=>{
-  const accept='image/jpeg,image/webp,image/png,.pdf,.md,.txt,.csv,.mp3,.m4a,.wav,.webm,.ogg,.docx,.pptx,.xlsx';
-  const files=/\.(pdf|md|txt|csv|mp3|m4a|wav|webm|ogg|docx|pptx|xlsx)$/i;
+  const accept='image/jpeg,image/webp,image/png,.pdf,.md,.txt,.csv,.mp3,.m4a,.wav,.webm,.mp4,.ogg,.docx,.pptx,.xlsx';
+  const files=/\.(pdf|md|txt|csv|mp3|m4a|wav|webm|mp4|ogg|docx|pptx|xlsx)$/i;
   function link(value){
     if(typeof value!=='string'||!/^https?:\/\//i.test(value)||value.length>4096||/\s/.test(value))return null;
     try{const u=new URL(value);return u.hostname&&!u.username&&!u.password?u:null}catch{return null}
@@ -40,8 +40,10 @@ window.BKExtras=(()=>{
     if(t.attachment?.name)items.push(h('span','',icon('paperclip'),t.attachment.name));
     return items.length?h('div','ex-facts',items):null;
   }
-  function present({modal,button,tool,h,project,cards,selected,names,cleanImage}){
+  function present({modal,button,tool,h,project,cards,selected,names,cleanImage,canvas,presentFrames}){
     const deck=selected.length?cards.filter(t=>selected.includes(t.id)):cards;
+    const hasFrames=presentFrames&&Array.isArray(canvas?.frames)&&canvas.frames.length;
+    if(!deck.length&&hasFrames)return presentFrames();
     if(!deck.length)throw Error('Add a card to present this project.');
     const m=modal(project.name,'ex-present');
     let index=0;
@@ -77,6 +79,7 @@ window.BKExtras=(()=>{
       limit.disabled=true;run.textContent='Stop';timer=setInterval(tick,250);tick();show(0);
     },'ws-btn outline');
     m.d.addEventListener('close',()=>clearInterval(timer),{once:true});
+    if(hasFrames)m.footer.append(button('Present frames','layers',()=>{m.close();presentFrames()}));
     m.footer.append(h('div','fn-timer',limit,run,elapsed),count,prev,next,button('End presentation',null,m.close,'ws-btn outline'));
     m.d.onkeydown=e=>{
       if(e.target===limit)return;

@@ -127,7 +127,7 @@ async function run(browser,width) {
     }
     return route.fulfill({path:file});
   });
-  await page.goto('https://planner.test/');
+  await page.goto('https://planner.test/#/board');
   const click=name=>(name==='Start planning'?page:page.locator('dialog[open]')).getByRole('button',{name,exact:true}).click();
   const fit=async step=>{
     assert(await page.locator('dialog[open] .ws-body').evaluate(e=>e.scrollWidth<=e.clientWidth+1),step+' fits '+width);

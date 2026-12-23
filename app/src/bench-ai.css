@@ -1,0 +1,38 @@
+/* Workbench organiser. All colours follow the current workshop palette. */
+.ba-dialog { width:min(570px,calc(100vw - 24px)); overflow-wrap:anywhere }
+.ba-dialog .ws-btn { min-height:var(--target); min-width:var(--target) }
+.ba-dialog .ws-modal-title { border-bottom:1px solid var(--border) }
+.ba-dialog .ws-body { padding-block:var(--space-4) }
+.ba-dialog .ws-body,.ba-stack,.ba-results { display:flex; flex-direction:column; gap:var(--space-3) }
+.ba-dialog :is(.ba-stack,.ba-results,.ba-status,.ba-row):empty { display:none }
+.ba-dialog .ba-source,.ba-row,.ba-tabs,.ba-kind,.ba-check,.ba-item { display:flex; align-items:center; gap:var(--space-2) }
+.ba-dialog .ba-check[hidden] { display:none }
+.ba-row { flex-wrap:wrap; justify-content:flex-end }
+.ba-source { justify-content:space-between; margin-block:calc(-1 * var(--space-2)) }
+.ba-source .ws-btn { color:var(--accent); flex-shrink:0 }
+.ba-tabs { padding:var(--space-1); gap:var(--space-1); background:var(--surface-sunk); border-radius:var(--radius-lg) }
+.ba-tabs .ws-btn { padding-inline:var(--space-2); flex:1 1 auto; min-width:0 }
+.ba-tabs .ws-btn[aria-pressed=true] { color:var(--accent); background:var(--surface); box-shadow:var(--shadow-sm) }
+.ba-dialog summary,.ba-check,.ba-item { cursor:pointer; min-height:var(--target); font-size:var(--text-sm); line-height:var(--leading-body) }
+.ba-dialog summary { padding-block:var(--space-3); font-weight:600; color:var(--accent) }
+.ba-section + .ba-section { margin-top:calc(-1 * var(--space-2)) }
+.ba-dialog pre { font:var(--text-sm)/var(--leading-body) var(--font-ui); white-space:pre-wrap; overflow:auto; max-height:30dvh; margin:0; background:var(--surface-sunk); padding:var(--space-3); border-radius:var(--radius-md) }
+.ba-dialog input[type=checkbox] { width:18px; height:18px; flex:none; margin:0; accent-color:var(--accent-fill) }
+.ba-status { font-weight:600; font-size:var(--text-sm); color:var(--fg-muted); line-height:var(--leading-body) }
+.ba-action { border-radius:var(--radius-lg); border:var(--bk-edge) var(--border-strong); overflow:hidden }
+.ba-action:has(input:checked) { background:color-mix(in srgb,var(--accent-tint) 42%,var(--surface)) }
+.ba-action:hover { border-color:var(--soft-input) }
+.ba-item { align-items:flex-start; gap:var(--space-3); padding:var(--space-3) }
+.ba-info { display:grid; gap:var(--space-1); min-width:0 }
+.ba-info strong { color:var(--fg); font-size:var(--text-base) }
+.ba-kind { font-size:var(--text-xs); font-weight:650; color:var(--accent) }
+.ba-action:has(.lucide-users) .ba-kind { color:var(--ok) }
+.ba-action:has(.lucide-paintbrush) .ba-kind { color:var(--warn) }
+.ba-kind .bk-ic { width:16px; height:16px }
+.ba-detail { padding-inline:calc(var(--space-8) + 2px) var(--space-3); margin-top:calc(-1 * var(--space-3)) }
+.ba-detail[open] { padding-bottom:var(--space-3) }
+@media(max-width:420px){
+  .ba-tabs .ws-btn { padding-inline:var(--space-1); font-size:var(--text-xs) }
+  .ba-dialog .ba-row .ws-btn { padding-inline:var(--space-2) }
+  .ba-dialog .ws-input { font-size:var(--text-md) }
+}

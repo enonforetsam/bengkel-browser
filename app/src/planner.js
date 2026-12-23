@@ -56,7 +56,7 @@ window.BKPlanner = (() => {
   const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
   const validDay = s => /^\d{4}-\d\d-\d\d$/.test(s) && dayKey(new Date(s + 'T12:00:00')) === s;
   const dateWord = new RegExp('\\b('+days.join('|')+'|today|tomorrow|hari ini|esok)\\b','ig');
-  const dateMonth = new RegExp('\\b(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+('+months.join('|')+')|('+months.join('|')+')\\s+(\\d{1,2})(?:st|nd|rd|th)?)(?:,?\\s+(\\d{4}))?\\b','ig');
+  const dateMonth = new RegExp('\\b(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+('+months.join('|')+')|('+months.join('|')+')\\s+(\\d{1,2})(?:st|nd|rd|th)?)(?:(?:,\\s*|\\s+)(\\d{4}))?\\b','ig');
   const numericDay = /\b(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})\b/g;
   function numberedDate(m) {
     const a=+m[1], b=+m[2];
@@ -66,6 +66,24 @@ window.BKPlanner = (() => {
   function deadline(text, stamp = '') {
     const dates = new Set(), times = new Set();
     let inferred=false, uncertain=false;
+    const original=text, isoZones=[];
+    // Mask filename dates and explicit media lengths. Neither is a calendar entry.
+    text=text.replace(/(?<!\S)\S+\.(?:pdf|docx?|pptx?|xlsx?|zip|md|txt|png|jpe?g|mp[34]|mov|webm)\b/gi,' ')
+      .replace(/\b(?:runtime|duration|length|no longer than|up to|at most|limit of)\s*[:=]?\s*\d{1,2}:\d{2}\b|\b\d{1,2}:\d{2}\s*(?:minutes?|mins?|long|demo|video|pitch)\b/gi,' ')
+      .replace(/(\d)\s*([ap])\.\s*m\b\.?/gi,'$1 $2m')
+      .replace(/\b(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.(?=\s+\d)/gi,'$1');
+    // Parse ISO clocks separately so an offset isn't mistaken for a second due time.
+    text=text.replace(/\b(\d{4}-\d\d-\d\d)T(\d\d:\d\d)(?::(\d\d)(?:\.\d+)?)?(Z|[+-]\d\d:?\d\d)?\b/gi,
+      (_,date,time,sec,offset)=>{
+        if(Number(sec)>59)uncertain=true;
+        if(offset){
+          const z=offset.replace(/([+-]\d\d):?(\d\d)/,'$1:$2');
+          if(/^z$/i.test(z)||z==='+00:00')isoZones.push('UTC');
+          else if(z==='-00:00'||+z.slice(1,3)>14||+z.slice(4)>59||(+z.slice(1,3)===14&&+z.slice(4)))uncertain=true;
+          else isoZones.push('UTC'+z);
+        }
+        return date+' '+time;
+      });
     const add = d => { if(validDay(d)) dates.add(d); else uncertain=true; };
     const stampMatch=[...stamp.matchAll(numericDay)][0];
     const fromStamp=stamp.match(/\b\d{4}-\d\d-\d\d\b/)?.[0] || (stampMatch ? numberedDate(stampMatch) : '');
@@ -100,14 +118,132 @@ window.BKPlanner = (() => {
     }
     if(/\b(?:noon|tengah hari)\b/i.test(text))times.add('12:00');
     if(/\b\d{1,2}:[6-9]\d\b/.test(text))uncertain=true;
-    const zones=text.match(/\b(?:UTC|GMT|[PECM][SD]T|CET|CEST|MYT|SGT|IST|JST|WIB|AEST)\b/ig);
+    const zones=new Set([...isoZones,...(text.match(/\b(?:UTC|GMT|[PECM][SD]T|CET|CEST|MYT|SGT|IST|JST|WIB|AEST)\b/ig)||[]).map(z=>z.toUpperCase())]);
     const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if(zones?.some(z=>!(z.toUpperCase()==='MYT'&&localZone==='Asia/Kuala_Lumpur')))uncertain=true;
+    const [zone]=zones;
+    if(zones.size>1 || zone&&(!/^(?:UTC(?:[+-]\d\d:\d\d)?|GMT|MYT|SGT|JST|WIB)$/.test(zone)||!times.size))uncertain=true;
+    if(times.size&&(/\b(?:[PECM]T|AoE)\b/.test(text)||/(?:\d:\d\d|[ap]m)\s+(?:[pecm]t|aoe)\b/i.test(text)||/\b(?:pacific|eastern|central|mountain)(?: daylight| standard)? time\b|\blocal time (?:of|in|at)\b|\btime zone of\b/i.test(text)))uncertain=true;
     if(/\b(?:midnight|tengah malam|(?:UTC|GMT)\s*[+-]\d+)\b/i.test(text))uncertain=true;
     const needsDate=!dates.size && (times.size || /\b(?:due|deadline|next week|this weekend|minggu depan|tarikh akhir|midnight)\b/i.test(text));
     const issue=uncertain || dates.size>1 || times.size>1 ? 'Check dates and time zones in the brief. No single deadline was assumed.' :
       needsDate ? 'Confirm the exact deadline from the brief.' : '';
-    return {due:issue?'':([...dates][0]||''),dueTime:issue?'':([...times][0]||''),inferred,issue};
+    const due=issue?'':([...dates][0]||''), dueTime=issue?'':([...times][0]||'');
+    return {due,dueTime,inferred,issue,...(zone&&due?convert(due,dueTime,zone,localZone,original):{})};
+  }
+
+  // Keep the event wall clock alongside the time entered in this device's calendar.
+  // Only abbreviations with a known fixed offset can be converted safely.
+  function convert(due,dueTime,zone,localZone,text){
+    const shift=zone.match(/^UTC([+-])(\d\d):(\d\d)$/);
+    const offset=shift?(shift[1]==='-'?-1:1)*(60*shift[2]+Number(shift[3])):{UTC:0,GMT:0,MYT:480,SGT:480,JST:540,WIB:420}[zone];
+    if(offset==null || !dueTime)return {};
+    const date=new Date(Date.parse(due+'T'+dueTime+':00Z')-offset*60000);
+    const localDate=dayKey(date), localTime=pad(date.getHours())+':'+pad(date.getMinutes());
+    return {due:localDate,dueTime:localTime,cutoff:{date:due,time:dueTime,zone,localDate,localTime,localZone,text:line(text,500)}};
+  }
+  const localName=name=>name==='Asia/Kuala_Lumpur'?'MYT':name;
+  function cutoffLabel(c){
+    const d=c.cutoff;
+    if(d&&(c.due!==d.localDate||c.dueTime!==d.localTime))return 'Original cutoff · '+[d.date,d.time,d.zone].join(' ')+' · Local override · '+(when(c)||'No date');
+    return d ? [d.date,d.time,d.zone,'→',d.localDate,d.localTime,localName(d.localZone)].join(' ') : '';
+  }
+  const scheduleOf=c=>({due:c.due||'',dueTime:c.dueTime||'',cutoff:c.cutoff});
+  const when=c=>[c.due,c.dueTime].filter(Boolean).join(' ');
+  const parts=text=>text.split(/\n+|(?<=[.?!;])(?<!\b[ap]\.m\.)(?<!\b(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.)(?<!\b[ei]\.[ge]\.)\s+|(?:,\s+|\s+(?:and|dan)\s+)(?=(?:registration|pendaftaran|previous deadline|new deadline|tarikh (?:akhir )?(?:lama|baru|baharu))\b)|(?:,\s+|\s+(?:and|but|dan|tetapi)\s+)(?=(?:optional(?:ly)?|bonus|must|no(?! later)|not(?! both)|do not|don[’\x27]t|required|wajib|pilihan|tidak perlu)\b)/i)
+    .map(s=>line(s,8000)).filter(Boolean);
+  const exempt=/\b(?:not (?:needed|required|mandatory|necessary)|do not|don['’]t|need not|no (?:need|video|demo|slides?|repo|public|report|paper|poster|sources?|citations?|user test|pilot page|landing page)|tidak perlu)\b/i;
+  const bonus=/\b(?:optional(?:ly)?|bonus|nice.to.have|if time|can skip|pilihan|jika sempat)\b/i;
+  const restriction=/\b(?:(?:do not|don['’]t|never|omit|exclude|jangan|without)\b.{0,100}\b(?:name|nama|identity|identifying|student id|personal details)|anonymous|anonymi[sz]\w*)\b/i;
+  const prohibition=/\b(?:do not|don['’]t|must not|never|jangan|dilarang)\s+(?:\w+\s+)?(?:include|add|attach|put|use|submit|publish|share|mention|reveal|letak|guna|sertakan|hantar)\b/i;
+  const alt=/\b(?:either\s+)?((?:a |an )?(?:public |private )?(?:github )?(?:repo(?:sitory)?|zip(?: file| archive)?|pdf|docx?|video|slides?|pitch deck|poster|report|essay|prototype))\s+(?:or|atau)\s+((?:a |an )?(?:public |private )?(?:github )?(?:repo(?:sitory)?|zip(?: file| archive)?|pdf|docx?|video|slides?|pitch deck|poster|report|essay|prototype))\b/i;
+  function choicesFor(choice,text){
+    const options=choice.slice(1).map(v=>v.trim());
+    if(!/\b(?:not both|only one|exactly one|one only|bukan kedua-duanya)\b/i.test(text))options.push('Both');
+    return options;
+  }
+  const priorNotice=/\b(?:previous|original|old|sebelum ini|tarikh (?:akhir )?lama)\b/i;
+  const revisedNotice=/\b(?:new (?:cutoff|deadline|due date)|postponed|extended|moved|rescheduled|instead|change of plan|reassigned|menggantikan|ganti|ditunda|tarikh (?:akhir )?(?:baru|baharu))\b/i;
+
+  // Keep the original instruction in a separate list. Removed or unpinned tasks can no
+  // longer satisfy a covered line, even if their old evidence is still available.
+  function collectCoverage(brief,cards){
+    const rows=[];
+    for(const [i,c] of cards.entries())if(c.source){
+      c.ruleKey='rule-'+(i+1);
+      rows.push({text:c.source,key:c.ruleKey,state:c.required?'covered':'optional'});
+    }
+    for(const s of parts(brief)){
+      if(rows.some(r=>r.text===s)||cards.filter(c=>c.tag==='Demo'&&c.source&&s.includes(c.source)).length>1){
+        // A recognised sentence can still contain an unrecognised second instruction.
+        const rest=s.split(/\s+(?:and|dan|also|then|serta)\s+|,\s+/i).slice(1);
+        for(const item of rest){
+          if(!/^(?:also |then )?(?:an? |the |submit|upload|attach|send|publish|provide|supply|must|bring|check|prepare|hantar|sertakan|wajib)\b/i.test(item))continue;
+          if(/\b(?:app|website|repo(?:sitory)?|github|slides?|presentation|pitch deck|prototype|video|demo|walkthrough|essay|report|poster|summary|academic sources?|references?|licen[cs]e|test login|pdf|docx|zip|landing page|pilot page|citation|login|link|challenge|slaid|laporan|rujukan)\b/i.test(item))continue;
+          if(!rows.some(r=>r.text===item))rows.push({text:item,state:'unresolved'});
+        }
+        continue;
+      }
+      const context=/^(?:(?:enter|join|participate in) (?:an? )?(?:weekend )?hackathon|tugasan akhir|assignment(?: update)?|requirements|rubric|deliverables|tasks)[.!:]?$/i;
+      rows.push({text:s,state:exempt.test(s)&&!restriction.test(s)||context.test(s)?'excluded':bonus.test(s)?'optional':'unresolved'});
+    }
+    if(rows.length>250)throw Error('Too many separate instructions. Plan one section at a time.');
+    return rows;
+  }
+  function applyCutoffs(brief,cards,date){
+    const timed=parts(brief).map(text=>({text,...deadline(text)})).filter(d=>d.due);
+    const prior=timed.length===2&&timed.find(d=>priorNotice.test(d.text)&&/\b(?:deadline|cutoff|due|tarikh|sebelum)\b/i.test(d.text));
+    const revision=timed.find(d=>revisedNotice.test(d.text)&&d!==prior);
+    const multiple=timed.length>1;
+    if(prior&&revision){
+      Object.assign(date,scheduleOf(revision),{issue:'',inferred:true,previous:prior,proposal:revision});
+    }
+    for(const c of cards){
+      const own=timed.find(d=>c.source===d.text||c.tag==='Demo'&&c.source&&d.text.includes(c.source));
+      const selected=multiple&&!date.previous?own:date;
+      if(!selected?.due)continue;
+      Object.assign(c,scheduleOf(selected));
+      if(multiple&&!date.previous)c.fixedDue=true;
+      if(selected.inferred||selected.cutoff||multiple)c.review=true;
+    }
+    if(multiple&&!date.previous&&timed.every(d=>cards.some(c=>c.source===d.text&&c.due))){
+      date.issue='Check each card’s cutoff. The project deadline applies to undated cards only.';
+    }
+  }
+  // A correction is a proposal against a particular commitment, never a new
+  // commitment by default. Unmatched or ambiguous proposals need human review.
+  function proposalFor(text){
+    const owners=parts(text).map(body=>ownerOf({body}).assignee).filter(Boolean);
+    const owner=owners.at(-1) || text.match(/\b(?:assigned to|reassigned to|owner:|kepada)\s+([\p{L}'-]+)/iu)?.[1];
+    const p={text,assignee:owner,...deadline(text)};
+    if(new Set(owners).size>1)p.issue='Use a separate notice for each owner.';
+    return p;
+  }
+  function combineUpdates(cards){
+    const kept=[];
+    for(const c of cards){
+      if(revisedNotice.test(c.source)){
+        const p=proposalFor(c.source);
+        // Relative dates were already calculated from this message's timestamp.
+        if(c.due)Object.assign(p,scheduleOf(c));
+        if(c.issue)p.issue=c.issue;
+        const nouns=/\b(?:slides?|slaid|deck|report|laporan|video|demo|prototype|repo(?:sitory)?|essay|poster|registration|presentation|summary|pitch|submission)\b/gi;
+        const words=s=>(s.match(nouns)||[]).map(w=>w.toLowerCase().replace(/^(?:slaid|slides?|presentation)$/,'slides').replace('laporan','report'));
+        const topics=words(c.source);
+        const targets=kept.filter(old=>!old.proposal&&(!topics.length||words(old.source).some(t=>topics.includes(t))));
+        if(targets.length===1&&!p.issue&&(p.assignee||p.due)){
+          targets[0].proposal=p;
+          targets[0].review=true;
+          continue;
+        }
+      }
+      kept.push(c);
+    }
+    return kept;
+  }
+  function revised(c,p,action){
+    const item={text:p.text,action,before:[c.assignee,when(c),cutoffLabel(c)].filter(Boolean).join(' · '),source:c.source};
+    return {...c,revisions:[...(Array.isArray(c.revisions)?c.revisions:[]),item],
+      ...(action==='replace'?{...(p.assignee?{assignee:p.assignee}:{}),...(p.due?scheduleOf(p):{})}:{})};
   }
 
   function extract(text) {
@@ -167,6 +303,7 @@ window.BKPlanner = (() => {
     if(academic||(instruction&&assignment.test(text)))return 'assignment';
     if(launch.test(first)||(/\b(?:app|website|site|aplikasi)\b/i.test(text)&&
       /\b(?:pilot|launch|release|mvp|demo|video|prototype|deadline|by|before|sebelum|lancar)\b/i.test(text)))return 'launch';
+    if(alt.test(text)||/\b(?:submit|upload|hantar)\b.{0,140}\b(?:PDF|DOCX|PPTX|ZIP)\b/i.test(text))return 'assignment';
     if(messages.length===1 && ownerOf(messages[0]).self && !/^(?:saya|aku) nak\b/i.test(first))return 'list';
     return messages.length===1?'template':'list';
   }
@@ -179,6 +316,14 @@ window.BKPlanner = (() => {
   // never an automatic grade or a reason to prevent a manual decision.
   function reviewHint(title,evidence){
     if(!evidence||typeof title!=='string')return '';
+    if(/\b(?:summary|ringkasan)\b/i.test(title)){
+      const rule=title.match(/\b(\d+)\s*(?:characters?|aksara)\b/i);
+      if(rule){
+        const count=Array.from(evidence.trim()).length,limit=Number(rule[1]);
+        const maximum=/\b(?:at most|up to|maximum|no more than|or less|maksimum)\b/i.test(title);
+        if(maximum?count>limit:count<limit)return 'Check the summary. The evidence contains '+count+(count===1?' character':' characters')+'. The '+(maximum?'maximum':'minimum')+' is '+limit+'.';
+      }
+    }
     const number=s=>{
       if(/^\d+$/.test(s))return Number(s);
       const words='one two three four five six seven eight nine ten satu dua tiga empat lima enam tujuh lapan sembilan sepuluh'.split(' ');
@@ -205,14 +350,13 @@ window.BKPlanner = (() => {
   }
   function outputs(text,kind) {
     const cards=[];
-    const chunks=text.split(/\n+|(?<=[.?!;])\s+|(?:,\s+|\s+(?:and|but|dan|tetapi)\s+)(?=(?:optional(?:ly)?|bonus|must|no(?! later)|not|do not|don[’\x27]t|required|wajib|pilihan|tidak perlu)\b)/i)
-      .map(s=>line(s,8000)).filter(Boolean);
-    const negative=/\b(?:not (?:needed|required|mandatory|necessary)|do not|don['’]t|need not|no (?:need|video|demo|slides?|repo|public|report|paper|poster|sources?|citations?|user test|pilot page|landing page)|tidak perlu)\b/i;
-    const optional=/\b(?:optional(?:ly)?|bonus|nice.to.have|if time|can skip|pilihan|jika sempat)\b/i;
+    const chunks=parts(text);
+    const negative=exempt, optional=bonus;
     const deferred=s=>negative.test(s)||optional.test(s);
     // Bind details to the same clause as the request. A bonus task can have its own quantity.
-    const find=pattern=>chunks.find(s=>pattern.test(s)&&!deferred(s)) ||
-      chunks.find(s=>pattern.test(s)&&!negative.test(s)) || '';
+    const candidates=chunks.filter(s=>!alt.test(s)&&!prohibition.test(s));
+    const find=pattern=>candidates.find(s=>pattern.test(s)&&!deferred(s)) ||
+      candidates.find(s=>pattern.test(s)&&!negative.test(s)) || '';
     const add=(title,tag,minutes,detail,pattern,dependsOn=[])=>{
       const card=suggested(title,tag,minutes,detail,dependsOn);
       const snippet=typeof pattern==='string'?pattern:pattern&&find(pattern);
@@ -231,8 +375,8 @@ window.BKPlanner = (() => {
     const video=/\b(?:video|demo clip|screencast|rakaman)\b/i, repo=/\b(?:repo|repository|github|source code|kod sumber)\b/i;
     const slides=/\b(?:slides?|slide deck|presentation|pitch deck|pembentangan|slaid)\b/i;
     const prototype=kind==='assignment' ?
-      /\b(?:prototype|prototaip|mvp|working demo|live demo|(?:build|develop|create|bina|membina) (?:an? )?(?:app|website|aplikasi))\b/i :
-      /\b(?:prototype|prototaip|app|website|site|mvp|working demo|aplikasi|live demo)\b/i;
+      /\b(?:prototype|prototaip|mvp|working demo(?! (?:url|link))|live demo(?! (?:url|link))|(?:build|develop|create|bina|membina) (?:an? )?(?:app|website|aplikasi))\b/i :
+      /\b(?:prototype|prototaip|app|website|site|mvp|working demo(?! (?:url|link))|aplikasi|live demo(?! (?:url|link)))\b/i;
     const paper=/\b(?:essay|research paper|paper|report|thesis|dissertation|laporan|esei|makalah)\b/i;
     const output=(prefix,what)=>line(prefix ? what+' · '+prefix : what,200);
     const student=kind==='assignment',team=kind==='entrant';
@@ -261,7 +405,9 @@ window.BKPlanner = (() => {
     }else{
       const goal=add(team?'Match the idea to the judging criteria':'Choose one customer problem','Scope',15,team?'Check the rules, permitted tools, eligibility and submission fields. Pick one use case to demonstrate.':'Name the first audience and the task they struggle with. Decide how you will tell whether the pilot helped.');
       build=add(team?'Build a working prototype':'Build one working flow','Build',60,'Use realistic data. Test a complete path and its failure state. Defer optional features.',prototype,[goal]);
-      const testing=/\b(?:test(?:ing)?(?: [^.!?;,]{1,60}?)? (?:with|on)|user test\w*|interview\w*|testers?|uji (?:bersama|dengan)|(?:users?|customers?|pengguna) (?:to )?test)\b/i;
+      const interviews=find(/\b(?:interview|interviewing|temu bual)\b/i);
+      if(interviews)add(line(interviews,200),'Interview',30,'Record the number of people interviewed and summarise each finding without identifying details.',interviews);
+      const testing=/\b(?:test(?:ing)?(?: [^.!?;,]{1,60}?)? (?:with|on)|user test\w*|testers?|uji (?:bersama|dengan)|(?:users?|customers?|pengguna) (?:to )?test)\b/i;
       const test=find(testing);
       const people=amount(/customer|user|tester|interview|pengguna/i,test||find(/\b(?:users?|customers?|pengguna)\b/i));
       const flow=test.match(/\btest(?:ing)? ([^.!?;,]{1,60}?) (with|on)\b/i);
@@ -275,22 +421,81 @@ window.BKPlanner = (() => {
         add('Invite the first pilot group','Outreach',20,'Choose a small group. Draft a personal invitation with a concrete question and a feedback channel.',null,[build]);
       }
     }
-    const demo=find(/\b(?:demo(?:nstration)?|video|screencast|rakaman)\b/i);
-    if(demo){
-      const title=video.test(demo)?'Record the demo video':'Prepare the demo';
-      const duration=amount(/min|sec|saat/i,demo);
-      const action=/^\w+-(minute|second)$/i.test(duration)?title.replace('the demo','the '+duration+' demo'):output(duration,title);
-      add(action,'Demo',30,'Show the problem and the working path. Check time limits and presentation rules.',demo,[build]);
+    const demos=candidates.filter(s=>/\b(?:demo(?:nstration)?|video|screencast|rakaman|walkthrough)\b/i.test(s)&&!negative.test(s)&&
+      (!/\b(?:demo (?:url|login)|live demo|working demo)\b/i.test(s)||video.test(s)));
+    for(const source of demos){
+      const recordings=source.split(/(?:,\s+|\s+(?:and|dan)\s+)(?=(?:an? )?(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[- ](?:minutes?|seconds?|minit|saat)\b)/i)
+        .filter(s=>/\b(?:demo(?:nstration)?|video|screencast|rakaman|walkthrough)\b/i.test(s));
+      for(const demo of recordings){
+        const title=/walkthrough/i.test(demo)?'Record the technical walkthrough':
+          /video pitch|pitch video/i.test(demo)?'Record the video pitch':
+          video.test(demo)?'Record the demo video':'Prepare the demo';
+        const duration=amount(/min|sec|saat/i,demo);
+        let action=/^\w+-(minute|second)$/i.test(duration)&&title.includes('the demo')?title.replace('the demo','the '+duration+' demo'):output(duration,title);
+        if(/\bunlisted\b/i.test(demo))action+=' · unlisted';
+        if(/\blink\b/i.test(demo))action+=' · link';
+        const i=add(action,'Demo',30,'Show the problem and the working path. Check time limits and presentation rules.',source,[build]);
+        if(recordings.length>1)cards[i].source=line(demo,500);
+      }
     }
     const code=find(repo);
     const visibility=code.match(/\b(public|private)\s+(?:github\s+)?repo(?:sitory)?\b/i)?.[1];
-    if(code||team&&!repo.test(text))add(visibility?'Check '+visibility.toLowerCase()+' repository access':'Check repository access','Code',10,'Follow the submission rules for visibility. Test setup instructions and permissions as a reviewer.',code,[build]);
-    if(slides.test(text))add(output(amount(/slides?/i),'Prepare the presentation'),'Slides',45,'Tell the story with the problem, your approach, evidence and what changed.',slides,[build]);
+    if(code||team&&!repo.test(text))add(visibility?'Check '+visibility.toLowerCase()+' repository access':/https/i.test(code)?'Check HTTPS repository access':'Check repository access','Code',10,'Follow the submission rules for visibility. Test setup instructions and permissions as a reviewer.',code,[build]);
+    if(find(slides))add(output(amount(/slides?/i),/pdf/i.test(find(slides))?'Prepare the PDF pitch deck':'Prepare the presentation'),'Slides',45,'Tell the story with the problem, your approach, evidence and what changed.',slides,[build]);
     if(team)add('Write the project story','Submission',25,'Cover the problem, what works, the tools used and what you learned.',/\b(?:project story|description|write.up)\b/i,[build]);
+    // Split compound deliverables before the fallback that turns a whole
+    // unrecognised sentence into a single task. Each has independent evidence.
+    const rules=[
+      [/\b(?:registr(?:ation|ations)|register|pendaftaran)\b/i,'Confirm registration','Registration'],
+      [/\b(?:project title|tajuk projek)\b/i,'Choose the project title','Title'],
+      [/\b(?:choose|select|selected|pilih)\b.{0,80}\b(?:challenge|cabaran)\b/i,'Identify the selected challenge','Challenge'],
+      [/\b(?:summary|ringkasan)\b/i,'Write the summary','Summary'],
+      [/\b(?:deployed|live|working|hosted)\s+(?:site|web ?site|demo|app|application)(?:\s+(?:url|link))?\b|\b(?:demo|site|web ?site|app)\s+url\b/i,'Provide the deployed site URL','Site'],
+      [/\b(?:test login|test account|demo login|guest login|log[ -]?in details|credentials)\b/i,'Check test login access','Access'],
+      [/\b(?:licen[cs]e|lesen)\b/i,'Check the licence','Licence'],
+      [/\b(?:disclos\w*|declar\w*|acknowledg\w*|nyata\w*)\b.{0,60}\b(?:AI|artificial intelligence)\b|\bAI\b.{0,60}\b(?:disclos\w*|declar\w*)\b/i,'Disclose AI usage','Disclosure'],
+      [/\b(?:only (?:the )?(?:team )?leader|(?:team )?leader only|ketua (?:kumpulan|pasukan) sahaja)\b/i,'Confirm leader-only submission','Submitter'],
+      [/\b(?:locks?|irreversible|cannot (?:edit|change)|can['’]t (?:edit|change))\b/i,'Check what locks on submission','Lock'],
+      [restriction,'Check anonymity','Identity'],
+      [/\b(?:filename|file name|named|nama fail)\b.{0,80}\b[\w.-]+\.\w{2,5}\b/i,'Check the filename','Filename'],
+      [/\b\d+(?:\.\d+)?\s*(?:[KMG]i?B|megabytes?|kilobytes?)\b/i,'Check the file size','Size'],
+      [/\b(?:PDF|DOCX|PPTX|MP4|ZIP)\b/i,'Check the file format','Format']
+    ];
+    const conditions=new Set();
+    for(const s of chunks){
+      if(prohibition.test(s)&&!restriction.test(s)){
+        const i=add(line(s,200),'Restriction',10,'Verify the restriction before submission.',s);
+        if(!optional.test(s))Object.assign(cards[i],{priority:'must',required:true});
+        conditions.add(s);
+        continue;
+      }
+      if(negative.test(s)&&!restriction.test(s))continue;
+      const choice=alt.exec(s);
+      if(choice){
+        const options=choicesFor(choice,s);
+        const idx=add(line(s,200),'Choice',10,'Choose which alternative to supply. Review the selected output and attach its proof.',s);
+        cards[idx].choices=options;
+        conditions.add(s);
+        continue;
+      }
+      for(const [pattern,caption,tag] of rules){
+        if(!pattern.test(s))continue;
+        if(tag==='Format' && (/\b(?:filename|file name)\b/i.test(s)||slides.test(s)))continue;
+        const details=s.match(pattern)[0];
+        const extra=tag==='Summary' ? s.match(/\b(?:(?:at least|at most|up to|maximum|no more than|maksimum) )?\d+\s+(?:characters?|words?|aksara)(?: or more| or less)?\b/i)?.[0]:
+          tag==='Licence'?s.match(/\b(?:MIT|Apache(?:[- ]2\.0)?|GPL|BSD)\b/i)?.[0]:
+          tag==='Access'&&/read.only/i.test(s)?'read-only':
+          tag==='Size'?s.match(/\b(?:under|below|less than|at most|up to|no (?:larger|more) than|maximum(?: file size)?[: ]*)\s*\d+(?:\.\d+)?\s*(?:[KMG]i?B|megabytes?|kilobytes?)\b/i)?.[0]||details:
+          ['Filename','Format'].includes(tag)?details:'';
+        const index=add(output(extra,caption),tag,10,s,s);
+        if(tag==='Identity'&&!optional.test(s))Object.assign(cards[index],{priority:'must',required:true});
+        conditions.add(s);
+      }
+    }
     // Keep extra explicit requirements, which are easy to miss in long rubrics.
     for(const raw of chunks){
       const s=line(raw,500);
-      if(!s || cards.some(c=>c.source===s) || !/^(?:[-*•]|\d+[.)]\s+|(?:must|include|provide|required|submit|attach|create|wajib|sertakan|hantar)\b)|\b\d{1,3}\s*%/i.test(s))continue;
+      if(!s || conditions.has(raw)||negative.test(raw)||cards.some(c=>c.source===s)||cards.filter(c=>c.tag==='Demo'&&c.source&&raw.includes(c.source)).length>1 || !/^(?:[-*•]|\d+[.)]\s+|(?:must|include|provide|required|submit|attach|create|wajib|sertakan|hantar)\b)|\b\d{1,3}\s*%/i.test(s))continue;
       const title=line(s.replace(/^(?:[-*•]|\d+[.)])\s*/,''),200);
       if(!title||/^(?:requirements?|deliverables?|rubric|tasks?):?$/i.test(title))continue;
       if(cards.length>=limit-1)throw Error('This brief has more than 100 tasks. Plan one section at a time.');
@@ -302,15 +507,517 @@ window.BKPlanner = (() => {
       student?'Compare the file with the brief, upload it to the official portal and keep the receipt.':team?'Check every required field, link and format against the rules. Submit on the event site and confirm receipt.':'Check the live build, save a release note and schedule the first feedback review.',
       cards.flatMap((c,i)=>c.required || i===build ? [i]:[]));
     if(student||team){
-      const format=text.match(/\b(?:pdf|docx|pptx|zip|mp4)\b/i)?.[0];
+      const format=candidates.join(' ').match(/\b(?:pdf|docx|pptx|zip|mp4)\b/i)?.[0];
       const portal=text.match(/\b(?:moodle|google classroom|devpost|canvas|blackboard|turnitin|google drive|github classroom)\b/i)?.[0];
       if(format)last.title+=' · '+format.toUpperCase();
       if(portal)last.title+=' via '+portal;
-      const instruction=chunks.find(s=>/^(?:submit|hantar)\b/i.test(s)&&!deferred(s)&&!cards.some(c=>c.source===line(s,500)));
+      const instruction=candidates.find(s=>/^(?:submit|hantar)\b/i.test(s)&&!deferred(s)&&!cards.some(c=>c.source===line(s,500)||c.tag==='Demo'&&s.includes(c.source)));
       if(instruction)Object.assign(last,{required:true,priority:'must',source:line(instruction,500)});
     }
+    if(cards.length>=limit)throw Error('This brief has more than 100 tasks. Plan one section at a time.');
     cards.push(last);
     return cards;
+  }
+
+// A pasted submission guide has headings, group instructions and exceptions.
+  // Keep each line as a source. Only a positive match can create a requirement.
+  const rowText=r=>r.text.replace(/^(?:[-*•–]+\s*|\d{1,2}[.)]\s+)/,'').trim();
+  function documentRows(brief){
+    let lines=brief.split(/\r?\n/).map(s=>line(s,8000)).filter(Boolean);
+    // The PDF reader returns physical lines. Rejoin wrapped prose only in
+    // dense paragraphs. Keep headings, bullets, and the original brief intact.
+    const wraps=lines.filter((s,i)=>s.length>=65&&s.length<=130&&!/[.:!?]$/.test(s)&&
+      (/^[a-z(]/.test(lines[i+1]||'')||/day$/i.test(s)&&lines[i+1]?.match(dateMonth)));
+    if(wraps.length>=4){
+      const pages=lines.filter(s=>/^\d{1,3}$/.test(s));
+      if(pages.length>1&&pages.every((s,i)=>Number(s)===Number(pages[0])+i))
+        lines=lines.filter(s=>!pages.includes(s));
+      const joined=[];
+      for(const [i,s] of lines.entries()){
+        const prev=lines[i-1]||'';
+        const boundary=/^(?:[-*•–]|\d{1,2}(?:[.)]|\s+[A-Z])|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b|(?:Submit|Upload|Please|Send|Record|Create|Attach|Provide|Optional|Deadline|Due|If|For projects|You must)\b)/;
+        if(prev.length>=65&&prev.length<=130&&!/[.:!?]$/.test(prev)&&!/\b(?:due|workshop|colloquium|seminar)\s*(?:I+)?$/i.test(prev)&&
+          !boundary.test(s)&&(/^[a-z(]/.test(s)||/\b(?:the|and|or|a|an|to|of|in|by|on|for|with|include|following|your|our|at|no|from|any|until|than|both|scanned|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/i.test(prev))){
+          const split=/[a-z]{3}-$/.test(prev)&&/^[a-z]/.test(s);
+          joined[joined.length-1]=split?joined.at(-1).slice(0,-1)+s:joined.at(-1)+' '+s;
+        }else joined.push(s);
+      }
+      lines=joined;
+    }
+    return lines.map((text,index)=>({text,index}));
+  }
+  function documentKind(brief,rows){
+    if(rows.length<3||/^(?:project|projek):\s/i.test(brief)&&!/\b(?:submission|deliverables?|grading)\b/i.test(brief))return '';
+    const guide=/^(?:(?:what|how) to submit|submission (?:guide|instructions|requirements|deadline)|project submission|step \d+ of \d+|(?:deliverable|project) weight|(?:milestone|assignment) [\d.]+ (?:slides|report)|(?:your )?final (?:report|project)|hard cutoff)\b/im.test(brief);
+    const academic=/\b(?:senior essay|term paper|course project|coursework|project proposal|project outline|annotated bibliography|assignment brief|final report|grading rubric)\b/i.test(brief);
+    if(/^qualification requirements\b/im.test(brief)&&/\b(?:demo video|judging|hackathon|hack|hackers|prizes|submission form)\b/i.test(brief))return 'entrant';
+    if(hack.test(brief)&&!hosting.test(rows[0].text)&&(guide||/\b(?:workspace requires|prototype submission|submission requirements)\b/i.test(brief)||rows.length>=6&&entering.test(brief)))return 'entrant';
+    if(guide&&/\b(?:challenge|judging|judges|devpost|hackers)\b/i.test(brief))return 'entrant';
+    if((guide||academic&&rows.length>=5)&&/\b(?:submit|submission|due|deadline|upload|grades?|assignment|report|essay|course|project)\b/i.test(brief))return 'assignment';
+    return '';
+  }
+  function documentPlan(brief,rows,kind,name){
+    const cards=[],coverage=[],used=new Set(),constraints=[];
+    // Pasted instructions often begin with a section label, not a title.
+    if(/^(?:(?:what|how) to submit|(?:project )?submission (?:guide|instructions|requirements))[:.]?$/i.test(name)){
+      name=kind==='entrant'?'Hackathon submission':/\bfinal project\b/i.test(brief)?'Final project':'Course submission';
+    }
+    if(/^for .*\bsenior essay\b/i.test(name))name='Senior essay';
+    const years=new Set(rows.slice(0,4).flatMap(r=>r.text.match(/\b20\d\d\b/g)||[]));
+    const year=years.size===1?[...years][0]:'';
+    // An explicit course term anchors dates without years, even for past briefs.
+    const parse=r=>{
+      let s=r.text;
+      if(year)s=s.replace(dateMonth,(v,d,m,n,e,y)=>y?v:v+' '+year);
+      const d=deadline(s);
+      if(d.cutoff)d.cutoff.text=line(r.text,500);
+      return d;
+    };
+    const hasDate=r=>/\b20\d\d-\d\d-\d\d|[0-9]+[/.-][0-9]+[/.-]20\d\d\b/i.test(r.text)||!!r.text.match(dateMonth);
+    const dueRows=rows.filter(r=>hasDate(r)&&/^(?:due\b|deadline\b|submission guide\b|(?:you |teams? )?must complete\b|(?:all )?(?:deliverables|submissions|entries|items|work|steps) (?:must|are|due)\b)/i.test(rowText(r)));
+    const global=dueRows.length===1?dueRows[0]:null;
+    const date=global?parse(global):{due:'',dueTime:'',issue:''};
+    const covered=(row,state,key)=>{
+      if(used.has(row)&&!key)return;
+      used.add(row);
+      coverage.push({text:row.text,state,...(key?{key}:{})});
+    };
+    function emit(row,tag,title,options={}){
+      const {extraRows=[],optional,context,choices,dateRow,minutes=15}=options;
+      const lines=[...new Set([row,...extraRows])];
+      if(options.unresolved){covered(row,'unresolved');return}
+      if(context||optional){
+        for(const item of lines)covered(item,optional?'optional':'excluded');
+        return;
+      }
+      const key='instruction-'+(cards.length+1);
+      const detail=options.detail||lines.map(r=>r.text).join('\n');
+      const c={...suggested(line(title,200),tag,minutes,detail),required:true,priority:'must',ruleKey:key,source:line(row.text,500)};
+      if(choices)c.choices=choices;
+      const own=dateRow||(hasDate(row)&&/\b(?:by|before|due|no later|deadline|closes?)\b/i.test(row.text)?row:null);
+      const d=own?parse(own):date;
+      if(own&&own!==global){
+        c.fixedDue=true;
+        if(d.issue){
+          c.issue='Confirm the exact date and local time · '+line(own.text,180);
+          // Keep the clock available in the saved task when no safe conversion exists.
+          if(!c.detail.includes(own.text))c.detail+='\n'+own.text;
+        }
+      }
+      if(d.due)Object.assign(c,scheduleOf(d));
+      if(d.due||d.issue)c.review=true;
+      c.order=row.index;cards.push(c);
+      for(const item of lines)covered(item,'covered',key);
+      return c;
+    }
+    if(kind==='assignment'){
+      academicRows(rows,emit);
+      courseworkRows(rows,emit,used);
+    }else entryRows(rows,emit,used);
+    for(const row of rows){
+      if(used.has(row))continue;
+      const s=rowText(row);
+      if(row===global||row.index===0&&s.length<90&&!/[.!?]$|\b(?:require|must|submit|include|upload|provide|create|prepare|deadline|due|deliver|record)\b/i.test(s)&&rows[1]&&/(?:\bhackathon\b|\b(?:spring|summer|autumn|fall|winter) 20\d\d\b)/i.test(rows[1].text)||/^(?:(?:how|what) to submit|(?:project )?submission (?:guide|requirements|instructions)|steps? \d+ of \d+|(?:project |additional )?(?:requirements|deliverables)|important dates|final (?:report|project)|frequently asked questions|submission|grading rubric|submission details|(?:first|second) round questions)[:.!]?$/i.test(s)||
+        (row.index<3&&s.length<100&&!/[.!?]$|\b(?:must|due|submit|include|upload|required|prepare|provide|create|record|deadline|deliver)\b/i.test(s)&&
+          (hack.test(s)||/\b(?:winter|spring|summer|fall|autumn|20\d\d|C[SSE]+\s*\d+)\b/i.test(s)))){
+        covered(row,'excluded');continue;
+      }
+      if(bonus.test(s)||exempt.test(s)&&!prohibition.test(s)&&!restriction.test(s)){
+        covered(row,'optional');continue;
+      }
+      if(/^(?:if |when |for (?:the )?.+? (?:track|category)|unless |depending on )/i.test(s)){
+        covered(row,'unresolved');continue;
+      }
+      if(/^(?:(?:please |you must |teams must )?(?:provide|prepare|attach|upload|include|submit|create|write|present|export|list|record|send|complete|select|ensure|specify|identify|add|describe)\b|(?:all |each )?(?:teams?|students?|participants?) must\b)/i.test(s)||prohibition.test(s)){
+        const altMatch=alt.exec(s);
+        emit(row,altMatch?'Choice':prohibition.test(s)?'Restriction':'Brief',s,{choices:altMatch?choicesFor(altMatch,s):undefined});
+      }else covered(row,'unresolved');
+    }
+    if(!cards.length)return null;
+    cards.sort((a,b)=>a.order-b.order);
+    for(const card of cards)delete card.order;
+    if(cards.length>limit||coverage.length>250)throw Error('Too many instructions. Plan one section at a time.');
+    const past=cards.some(c=>c.fixedDue&&c.due&&c.due<dayKey(new Date()));
+    if(past)constraints.push('Some dates have passed. Check the year and each milestone before using this plan.');
+    if(cards.some(c=>c.fixedDue))constraints.push('Dated instructions keep their own cutoffs. The project deadline applies to undated tasks.');
+    if(!cards.some(c=>c.due||c.issue)&&!date.issue)constraints.push('No clear cutoff found. Check the submission instructions.');
+    return {name,kind,brief,cards,coverage,date,constraints,structured:true,source:typeNames[kind]+' · Submission guide'};
+  }
+
+  // A deck breakdown describes the contents of one deliverable. Keep section
+  // headings and repeated allocations together, including "for each" multipliers.
+  function academicRows(rows,emit){
+    const clean=r=>r.text.replace(/^[-*•–]\s+/,'');
+    const context=r=>emit(r,'','',{context:true});
+    const notes=group=>group.map(r=>r.text).join('\n');
+    const allocation=r=>/^\d+\s+slides?\s*[:–-]/i.test(clean(r));
+    const slideRows=rows.filter(allocation);
+    const optional=r=>/\b(?:optional|not required|if (?:you )?(?:choose|wish)|may instead)\b/i.test(clean(r));
+    const deck=rows.find(r=>/^(?:prepare|create|submit|build)\b.*\b(?:slides? deck|presentation)\b.*(?:structure|format|following|include)/i.test(clean(r)));
+    if(deck&&!optional(deck)&&slideRows.length>=2&&deck.index<slideRows[0].index){
+      const due=rows.slice(0,rows.indexOf(deck)).reverse().find(r=>/^(?:due|deadline)\s*:/i.test(clean(r)));
+      const last=slideRows.at(-1).index;
+      const sections=rows.filter(r=>r.index>deck.index&&r.index<=last&&(allocation(r)||
+        /^(?:[^.!?:]{1,60}|.{0,100}\bfor each\b.{0,90}):?$/i.test(clean(r))&&!/\b(?:must|submit|optional|due|upload)\b/i.test(clean(r))));
+      emit(deck,'Slides','Prepare the slide deck',{dateRow:due,extraRows:sections,detail:notes([deck,...sections]),minutes:60});
+      for(const row of rows){
+        const s=clean(row);
+        if((row.index>=deck.index&&row.index<=last)||optional(row))continue;
+        if(row===due||/^(?:submission|reminders and requirements|(?:milestone|assignment) [\d.]+ (?:report|slides)|within the .{0,30}folder for (?:course |group )?project files|.{0,80}\b(?:winter|spring|summer|fall|autumn) \d{4}):?$/i.test(s))context(row);
+        else if(/^(?:identify|open|edit)\b.*\bdeck\b.*\b(?:template|in.place)\b/i.test(s))
+          emit(row,'Slides',/in.place/i.test(s)?'Edit the group deck in place':'Open the deck template',{dateRow:due});
+        else if(/^submission via \S+ is (?:also )?required/i.test(s))
+          emit(row,'Submit','Submit via '+s.split(/\s+/)[2],{dateRow:due});
+        else if(/^remove\b.*\b(?:template|instruction slides)\b/i.test(s))
+          emit(row,'Slides',s,{dateRow:due});
+        else if(/^export\b.*\bpdf\b.*\b(?:deck|slides|presentation)\b/i.test(s))
+          emit(row,'File','Export the deck as PDF',{dateRow:due});
+        else if(/\bgroup submission\b.*\bnames\b/i.test(s))
+          emit(row,'Group','Include the group members’ names'+(/\bsection\b/i.test(s)?' and section':''),{dateRow:due});
+        else if(/\b(?:all|each)\b.*\bmust submit\b.*\bcontributions? statement\b/i.test(s))
+          emit(row,'Group','Add a contribution statement for each member',{dateRow:due});
+      }
+      return;
+    }
+    // Dated headings scope the instructions below them. Keep date ranges and
+    // embedded, earlier submission deadlines separate from the final cutoff.
+    const dated=r=>/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b[^.?!]*:\s*[a-z]/i.test(clean(r));
+    const headings=rows.filter(r=>dated(r)&&!optional(r)&&/(?:\bdue\b\s*[.!]?|\b(?:workshop|colloquium|seminar)\b[^.?!]*)$/i.test(clean(r)));
+    if(!headings.some(r=>/\b(?:essay|thesis|dissertation|project statement|project outline|bibliography|proposal|draft)\b/i.test(clean(r))))return;
+    for(const r of rows.slice(0,rows.indexOf(headings[0])))if(/\b(?:essay|thesis|dissertation)\b.*\b(?:spring|summer|autumn|fall|winter) \d{4}:?$/i.test(clean(r)))context(r);
+    for(const [i,head] of headings.entries()){
+      const group=rows.slice(rows.indexOf(head)+1,headings[i+1]?rows.indexOf(headings[i+1]):rows.length);
+      const s=clean(head).split(/:\s*(?=[a-z])/i).at(-1).replace(/\s+due[.!]?$/i,'');
+      const matching=pattern=>group.filter(r=>pattern.test(clean(r))&&!optional(r));
+      const task=(tag,title,pattern,minutes=30)=>{
+        const extraRows=matching(pattern);
+        emit(head,tag,title,{extraRows,detail:notes(extraRows.length?extraRows:[head]),dateRow:head,minutes});
+      };
+      if(/\b(?:project statement|proposal)\b/i.test(s)){
+        task('Proposal',/statement/i.test(s)?'Submit the project statement':'Submit the proposal',/\b(?:statement form|project statement|proposal)\b/i);
+        for(const row of matching(/^(?:please )?submit an additional copy\b/i))emit(row,'Submit','Send the additional copy'+(/\bpdf\b/i.test(row.text)?' as a PDF':''),{dateRow:head});
+        for(const r of matching(/\b(?:she|he|they|I) will arrange (?:to meet|a meeting)\b/i))context(r);
+      }else if(/\b(?:outline|bibliography)\b/i.test(s)){
+        if(/\boutline\b/i.test(s))task('Outline','Prepare the project outline',/^(?:the |your )?outline\b/i);
+        if(/\bbibliography\b/i.test(s))task('Research',/annotated/i.test(s)?'Prepare the annotated bibliography':'Prepare the bibliography',/^(?:the |your )?(?:annotated )?bibliography\b/i,45);
+        for(const row of matching(/^submit\b.*\bcopies\b/i))emit(row,'Submit',clean(row),{dateRow:head});
+      }else if(/\bdraft\b/i.test(s)){
+        task('Draft',s,/\b(?:draft|incorporate .{0,25}(?:revisions|suggestions|feedback))\b/i,60);
+      }else if(/\b(?:workshop|colloquium|seminar)\b/i.test(s)){
+        task('Event',s,/\b(?:this (?:is the |first |second )?meeting|both dates on your calendar|attend both)\b/i);
+        for(const row of group){
+          const t=clean(row);
+          if(optional(row))continue;
+          if(/^(?:please )?upload\b.*\bimage\b.*\b(?:by|no later than)\b/i.test(t))
+            emit(row,'Submit','Upload the '+(/\bjpe?g\b/i.test(t)?'JPG ':'')+'image'+(/\bcanvas\b/i.test(t)?' to Canvas':''),{dateRow:row});
+          else if(/^(?:please )?send\b.*\bexcerpt\b/i.test(t))
+            emit(row,'Draft','Send the '+(t.match(/\b\d+\s*[-–]\s*\d+\s*pages?\b/i)?.[0].replace(/\s*pages?$/i,'-page ')||'')+'excerpt',{dateRow:row});
+          else if(/\bgive\b.*\bpresentation\b/i.test(t))
+            emit(row,'Talk','Give the '+(t.match(/\b\d+[- ]minute\b/i)?.[0]||'oral')+' presentation',{dateRow:head});
+        }
+      }else if(/\b(?:essay|thesis|dissertation)\b/i.test(s)){
+        const copy=matching(/\b(?:digital copy|submission|submit)\b.*\b(?:pdf|word document|docx)\b/i);
+        const alternatives=copy.some(r=>/\b(?:pdf\s+or\s+(?:an? )?(?:word(?: document)?|docx?)|(?:word(?: document)?|docx?)\s+or\s+(?:an? )?pdf)\b/i.test(clean(r)));
+        const extraRows=Array.from(new Set(matching(/\b(?:must submit the following|no extensions|will be read and assessed|late \w+ will result)\b/i).concat(copy))).sort((a,b)=>a.index-b.index);
+        emit(head,'Submit','Submit the '+s.toLowerCase(),{dateRow:head,extraRows,detail:notes([head,...extraRows]),...(alternatives?{choices:['PDF','Word document']}:{})});
+        for(const r of copy)if(/\bmust also include\b.{0,40}\bappendix\b/i.test(r.text))
+          emit(r,'Appendix','Include the appendix'+(/\bappendix of illustrations\b/i.test(r.text)?' of illustrations':''),{dateRow:head});
+      }
+    }
+  }
+
+// A syllabus can list deadlines together and describe the files in later
+  // numbered sections. Match the named deliverable, never the nearest date.
+  function stagedRows(rows,emit,used){
+    const heading=r=>rowText(r).replace(/^\d+\s+/,'').match(/^(?:(?:project|final) )?(presentation|report|source code|code submission)[:.]?$/i);
+    const sections=rows.filter(heading);
+    const deadlines=rows.filter(r=>/\b(?:deadline|due|submit by)\b/i.test(r.text)&&r.text.match(dateMonth));
+    if(sections.length<2||deadlines.length<2)return;
+    for(const [i,head] of sections.entries()){
+      const group=rows.slice(head.index+1,sections[i+1]?.index).filter(q=>!used.has(q)&&!deadlines.includes(q));
+      const type=heading(head)[1].toLowerCase();
+      const talk=type==='presentation',report=type==='report';
+      const noun=talk?/\b(?:presentation|recorded talk|video)\b/i:report?/\breport\b/i:/\b(?:source code|code submission|code archive)\b/i;
+      const dates=deadlines.filter(q=>noun.test(q.text));
+      if(dates.length!==1)continue;
+      const dateRow=dates[0];
+      const main=group.filter(q=>!/^(?:for projects|if |when |unless |optional)/i.test(rowText(q)));
+      const match=pattern=>main.find(q=>pattern.test(q.text));
+      if(talk){
+        const video=match(/\b(?:recorded video|record(?:ed)? (?:a |your )?(?:video|talk|presentation)|video recording)\b/i);
+        if(!video)continue;
+        const cap=video.text.match(/\b\d+(?:\.\d+)?[- ]minutes?\b/i)?.[0];
+        const size=video.text.split(/\bslides?\b/i)[0].match(/\b\d+(?:\.\d+)?\s*MB\b/i)?.[0];
+        emit(video,'Demo',['Record the presentation video',cap,size].filter(Boolean).join(' · '),
+          {dateRow,minutes:45,extraRows:[dateRow,...main.filter(q=>q!==video&&/^(?:this |your |the )?presentation (?:should|must)/i.test(q.text))]});
+        const slides=match(/\bslides?\b[^.]*\b(?:submitted|pdf|upload)\b/i);
+        if(slides){
+          const slideDates=deadlines.filter(q=>/\bslides?\b/i.test(q.text));
+          const when=slideDates.length===1?slideDates[0]:dateRow;
+          emit(slides,'Slides',/\bslides?\b[^.]*\bpdf\b/i.test(slides.text)?'Submit the PDF slides':'Submit the slides',{dateRow:when,extraRows:[when]});
+        }
+      }else if(report){
+        const format=match(/\b(?:page limit|(?:report|reports) (?:should|must) (?:include|contain)|\d+[- ]pages?)\b/i);
+        if(!format)continue;
+        const max=format.text.match(/\b(?:page limit (?:is |of )?|maximum (?:of )?)(\d+)/i)?.[1];
+        // Numbered content criteria belong in the report, never as extra files.
+        const parts=main.find(q=>/\breport\b.*\b(?:contain|include) (?:the )?following sections/i.test(q.text));
+        if(parts){
+          const criteria=main.filter(q=>q.index>parts.index&&/^(?:\d+[.)]\s+.{1,60}:|summarize\b|the results should\b|as in the previous section\b)/i.test(q.text));
+          if(criteria.length)emit(parts,'Rubric','Review each required report section',{dateRow,extraRows:criteria});
+        }
+        emit(format,'Draft','Write the report'+(max?' · up to '+max+' pages':''),
+          {dateRow,minutes:60,extraRows:[dateRow,...main.filter(q=>q!==format&&/^(?:the |your )?report\b/i.test(q.text))]});
+      }else{
+        const archive=match(/\b(?:source code|code files)\b.*\bzip\b/i);
+        if(!archive)continue;
+        const files=[archive,...main.filter(q=>q!==archive&&/\breadme\b/i.test(q.text))];
+        emit(archive,'Code','Package the code'+(/\bdata\b/i.test(archive.text)?' and data':'')+' in a ZIP'+
+          (files.some(q=>/\breadme\b/i.test(q.text))?' with a README':''),{dateRow,minutes:30,extraRows:[dateRow,...files.slice(1)]});
+      }
+      emit(head,'','',{context:true});
+    }
+    for(const r of rows){
+      if(used.has(r))continue;
+      const s=rowText(r);
+      if(/^we encourage\b/i.test(s)&&!/\b(?:must|required)\b/i.test(s))emit(r,'','',{optional:true});
+      if(/^(?:\d+\s+)?(?:expectations and deadlines|final project submission|this document provides .+deadlines are as follows:?)$/i.test(s)||
+        r.index<3&&/\buniversity\b/i.test(s)&&!/[.!?]$/.test(s)&&s.length<100)emit(r,'','',{context:true});
+    }
+  }
+  function courseworkRows(rows,emit,used){
+    const context=r=>emit(r,'','',{context:true});
+    const optional=r=>emit(r,'','',{optional:true});
+    stagedRows(rows,emit,used);
+    const start=rows.find(r=>/^step\s+1\s+of\s+\d/i.test(rowText(r)));
+    if(start){
+      const heads=rows.filter(r=>/^step\s+\d+\s+of\s+\d+/i.test(rowText(r)));
+      for(const [i,head] of heads.entries()){
+        const group=rows.slice(head.index+1,heads[i+1]?.index);
+        const body=group.filter(r=>!bonus.test(r.text)&&!/^if\b/i.test(rowText(r)));
+        const find=pattern=>body.find(r=>pattern.test(rowText(r)));
+        const movie=find(/^(?:create|record|make|upload)\b(?!.*\breadme\b).{0,70}\bvideo\b/i);
+        const readme=find(/^(?:create|write|provide|include)\b.*\breadme\.md\b/i);
+        const confirm=find(/\b(?:visit|check|open)\b.*\b(?:gradebook|receipt|confirmation)\b/i);
+        if(movie){
+          const details=body.filter(r=>r!==movie&&/^(?:your |and,? the |it should |the |upload your video|show |include (?:your|a title))/.test(rowText(r)));
+          const cap=movie.text.match(/\b\d+(?:\.\d+)? (?:minutes?|seconds?)\b/i)?.[0];
+          emit(movie,'Demo','Record the project video'+(cap?' · '+cap:''),{extraRows:details,minutes:45});
+        }
+        if(readme){
+          emit(readme,'Filename','Create README.md',{minutes:30,extraRows:body.filter(r=>r!==readme&&/^(?:#|your readme|the readme|readme\.md)/i.test(rowText(r)))});
+        }
+        if(confirm)emit(confirm,'Receipt',/gradebook/i.test(confirm.text)?'Check completion in the gradebook':'Verify the submission receipt',
+          {extraRows:body.filter(r=>r!==confirm&&/\b(?:graded|resubmit|gradebook|confirmation|skip the above)\b/i.test(rowText(r)))});
+        for(const r of group){
+          if(used.has(r))continue;
+          const s=rowText(r);
+          if(/^(?:run|execute)\b.*\bcommand\b/i.test(s)){
+            const next=group.find(q=>q.index===r.index+1&&/^[\w-]+\s+[\w-]+\//.test(q.text));
+            emit(r,'Code','Submit the project files using the course command',{extraRows:next?[next]:[]});
+          }else if(/^if (?:unfamiliar|you encounter|still too|you have (?:issues|trouble))/i.test(s))optional(r);
+          else if(/\bsubmit\b.*\bform\b/i.test(s))emit(r,'Form','Submit the project form');
+        }
+      }
+    }
+    const table=rows.find(r=>/\bdeliverable\b.*\bweight\b.*\bdue date\b/i.test(r.text));
+    const clock=rows.find(r=>/\ball (?:project )?items are due\b/i.test(r.text));
+    let reportDate;
+    if(table){
+      context(table);
+      if(clock)context(clock);
+      for(const r of rows.slice(table.index+1)){
+        const label=r.text.match(/^(.+?)\s+\d+(?:\.\d+)?\s*%/);
+        if(!label)break;
+        const dates=[...r.text.matchAll(dateMonth)];
+        if(!dates.length)continue;
+        const timed={text:r.text+(clock?' · '+clock.text:'')};
+        if(/\bfinal (?:report|paper|write.up)\b/i.test(label[1]))reportDate=timed;
+        if(dates.length>1){
+          const tasks=r.text.slice(label[0].length).split(/;\s*/);
+          if(tasks.length!==dates.length)continue;
+          for(const task of tasks)emit(r,'Milestone',task.replace(/\s+(Yes|No)$/i,''),{dateRow:{text:task+(clock?' · '+clock.text:'')}});
+        }else emit(r,'Milestone',label[1]+' · '+dates[0][0],{dateRow:timed});
+      }
+    }
+    let rubric=null,examples=false,conditional=false;
+    for(const r of rows){
+      if(used.has(r))continue;
+      const s=rowText(r);
+      if(/\b(?:supplement(?:ary|al)|supporting) material\b.*\b(?:might|may|could) include/i.test(s)){
+        optional(r);examples=true;continue;
+      }
+      if(examples&&/^(?:submission|requirements|submit|you (?:will|must))\b/i.test(s))examples=false;
+      if(examples&&!/\b(?:mandatory|required|submit|must)\b/i.test(s)){optional(r);continue}
+      if(/^(?:the following is a )?suggested structure\b|^grading rubric\b/i.test(s)){
+        rubric=r;context(r);continue;
+      }
+      if(rubric&&/^(?:.{1,52}\(\d{1,3}%\)|title, author|abstract\s*:)/i.test(s)){
+        // Criteria guide one review. They are not separate files to submit.
+        const criteria=rows.filter(q=>q.index>rubric.index&&/^(?:.{1,52}\(\d{1,3}%\)|title, author|abstract\s*:)/i.test(rowText(q)));
+        emit(r,'Rubric','Check the report against the grading rubric',{extraRows:criteria.slice(1),dateRow:reportDate});
+        continue;
+      }
+      if(/^if (?:you have|you are|the project)\b/i.test(s)){conditional=true;continue}
+      if(conditional&&/^specify\b/i.test(s)){emit(r,'','',{unresolved:true});continue}
+      conditional=false;
+      if(bonus.test(s))continue;
+      const range=s.match(/\b\d+\s*[-–]\s*\d+\s+(?:pages?|words?)\b/i);
+      if(range&&/\b(?:write.up|report|proposal|essay|paper)\b/i.test(s)&&!/\bnot counted\b/i.test(s)){
+        const doc=s.match(/\b(?:write.up|report|proposal|essay|paper)\b/i)[0].toLowerCase();
+        emit(r,'Draft','Prepare the '+doc+' · '+range[0],{dateRow:doc==='proposal'?undefined:reportDate,minutes:60});
+      }else if(/\b(?:report|paper|essay)\s+as a PDF\b/i.test(s)&&/\b(?:supplementary|supporting) material\b/i.test(s)){
+        emit(r,'Format','Submit the report as a PDF',{dateRow:reportDate});
+        const choice=alt.exec(s);
+        if(choice)emit(r,'Choice','Submit supplementary material separately',{choices:choice.slice(1).map(x=>x.trim()),dateRow:reportDate});
+      }else if(/\b(?:report|paper)\b.*\blist all authors\b/i.test(s))emit(r,'Authors','List all contributing authors',{dateRow:reportDate});
+      else if(/\bcode\b.*\bmust be (?:referenced|cited)\b/i.test(s))emit(r,'Citation','Cite the code used as a starting point',{dateRow:reportDate});
+      else if(/^additional submission requirements\s*:/i.test(s)&&s.endsWith(':'))context(r);
+    }
+  }
+
+function entryRows(rows,emit,used){
+    const context=r=>emit(r,'','',{context:true});
+    const optional=r=>emit(r,'','',{optional:true});
+    const find=re=>rows.find(r=>re.test(rowText(r)));
+    const field=/^(?:(?:high.level )?project (?:name|summary)|link to (?:project demo|final project)|detailed project description)$/i;
+    const fields=rows.filter(r=>field.test(rowText(r)));
+    // A form often describes one demo three times: field, format and hosting.
+    const media=find(/^(?:format\s*:\s*)?(?:video|slide deck)\b.+\bor\b.+\b(?:video|slides?|slide deck)\b/i);
+    const options=media?.text.match(/\b((?:video|slide deck)(?:\s*\([^)]*\))?)\s+or\s+((?:video|slide deck)(?:\s*\([^)]*\))?)/i);
+    if(options)emit(media,'Choice','Choose the demo format',{choices:options.slice(1),minutes:30});
+    for(const r of fields){
+      const s=rowText(r),body=[];
+      for(const q of rows.slice(r.index+1)){
+        if(field.test(q.text)||/^(?:project requirements|submission requirements|[-*•]|what to )/i.test(q.text)||q.text.length<25&&!/[?.!]$/.test(q.text))break;
+        body.push(q);
+      }
+      const tag=/link to project demo/i.test(s)?'Demo':/link to final/i.test(s)?'Site':/summary/i.test(s)?'Summary':/description/i.test(s)?'Description':'Title';
+      emit(r,tag,tag==='Demo'?'Provide the demo link':tag==='Site'?'Provide the public final project link':s,{extraRows:body});
+    }
+    const close=find(/^(?:hard cutoff|submission deadline|submissions? close)[:.!]?$/i);
+    const stamp=close&&[rows[close.index-1],rows[close.index+1]].find(q=>q&&q.text.match(dateMonth)&&/\d:\d\d/.test(q.text));
+    const cutoff=find(/\b(?:submission deadline (?:is|on)|submissions? close[sd]? (?:on|at))\b/i);
+    const end=cutoff?.text.split(/(?<=\.)\s+(?=[A-Z])/).find(s=>/submission deadline|submissions? close/i.test(s));
+    const due=end&&!/\b(?:local event|time zone of|local time of)\b/i.test(end)?{text:end}:stamp;
+    const task=(r,tag,title,opts={})=>{
+      return emit(r,tag,title,{dateRow:due,...opts});
+    };
+    const delivery=find(/^(?:submission guide|instructions)\b.*\b(?:by|via) (?:e-?mail|post|portal)\b/i);
+    if(delivery)emit(delivery,'Submit','Send the completed submission '+delivery.text.match(/\b(?:by|via) (?:e-?mail|post|portal)\b/i)[0]);
+    const qualification=find(/^qualification requirements\b/i);
+    const form=fields.length>1;
+    let optionalBlock=false;
+    for(const r of rows){
+      if(used.has(r))continue;
+      const s=rowText(r);
+      if(/^optional (?:.* )?(?:contributions?|points?|bonuses?|extras?)\b/i.test(s))optionalBlock=true;
+      if(/^(?:required|mandatory|submission|what to submit|deadline)\b/i.test(s))optionalBlock=false;
+      if(/^(?:no (?:video|demo|slides?|repo|poster|team|report)\b|(?:you )?(?:do not|don['’]t) need\b)/i.test(s)&&!/\b(?:but|must|also|not both)\b/i.test(s)){
+        if(/\b(?:is optional|not required)\b/i.test(s))optional(r);
+        else context(r);
+        continue;
+      }
+      if(optionalBlock||/^(?:optional|bonus)\b|\b(?:is optional|if applicable|highly encouraged|not required)\b/i.test(s)){
+        optional(r);continue;
+      }
+      if(/^(?:if|unless|when|for projects)\b|\b(?:track|c\s*ategory)\s*:/i.test(s))continue;
+      if(r===qualification||qualification&&r.index<qualification.index&&r.index<3&&s.length<60&&!/[.!?]$|\b(?:must|due|submit|include|deadline|upload|required|provide)\b/i.test(s)){context(r);continue}
+      if(r===close||r===stamp||/^(?:submission deadline|hard cutoff)[:.!]?$/i.test(s)||r!==stamp&&s.match(dateMonth)&&/^(?:hackathon begins|grand finale|results announced)/i.test(rows[r.index+1]?.text||'')){context(r);continue}
+      if(/\bregistration closes\b/i.test(s)){
+        const first=s.split(/(?<=\.)\s+(?=[A-Z])/)[0];
+        task(r,'Registration','Register the team',{dateRow:{text:first}});
+        if(r===cutoff)task(r,'Submit','Submit before the project cutoff');
+        continue;
+      }
+      if(/\b(?:teams? (?:must |have |of )|team size)\b.*\b(?:members?|participants?|students?)\b/i.test(s)){
+        task(r,'Eligibility','Check team size and eligibility',{dateRow:null});continue;
+      }
+      if(/\b(?:requires?|prepare|submit|include)\b.*\bproject title\b.*\b(?:summary|challenge)\b/i.test(s)){
+        // Separate each deliverable from the same source line.
+        task(r,'Title','Choose a project title');
+        if(/\bchallenge\b/i.test(s))task(r,'Challenge','Select the challenge');
+        const min=s.match(/(?:at least|up to|at most|no more than) \d+ (?:characters?|words?)/i);
+        if(/\bsummary\b/i.test(s))task(r,'Summary','Write the summary'+(min?' · '+min[0]:''));
+        if(/\brepo(?:sitory)?\b/i.test(s))task(r,'Code',/\bHTTPS\b/i.test(s)?'Provide the HTTPS repository link':'Provide the repository link');
+        if(/\b(?:deployed|live|hosted)\b/i.test(s))task(r,'Site','Provide the deployed site URL');
+        if(/\b(?:demo video|video demo)\b/i.test(s))task(r,'Demo','Provide the demo video link');
+        if(/\b(?:deck|slides)\b/i.test(s)){
+          const limit=s.match(/(?:up to|under|no larger than|maximum)\s+\d+\s*MB/i);
+          task(r,'Slides',(/\bpdf\b/i.test(s)?'Prepare the PDF deck':'Prepare the deck')+(limit?' · '+limit[0]:''));
+        }
+        if(/\bonly (?:the )?(?:team )?(?:leader|captain)\b/i.test(s))task(r,'Submitter','Confirm who can submit');
+        if(/\blocks?\b/i.test(s))task(r,'Lock','Review the entry before it locks');
+        continue;
+      }
+      if(/\bcodebase\b/i.test(s)&&/\b(?:demo|video)\b/i.test(s))task(r,'Code','Submit the codebase');
+      if(/^(?:a |an )?(?:powerpoint |presentation )?slide deck\b/i.test(s)){
+        const extraRows=[];
+        for(const q of rows.slice(r.index+1)){
+          if(!/^[-*•]/.test(q.text)||!/\b(?:slides?|footnot\w*|appendix)\b/i.test(q.text))break;
+          extraRows.push(q);
+        }
+        task(r,'Slides',s,{extraRows,minutes:45});continue;
+      }
+      if(form){
+        if(/^project submission (?:opens|starts) /i.test(s)){
+          const closing=s.match(/\b(?:project )?submission (?:ends|closes)\b.+/i);
+          if(closing)task(r,'Submit','Confirm the local submission deadline',{dateRow:{text:closing[0]}});
+          else context(r);
+          continue;
+        }
+        if(/^exceptions?:/i.test(s)){continue}
+        if(/^demo:/i.test(s)&&options){context(r);continue}
+        if(/^hosting\s*:/i.test(s)){task(r,'Hosting','Verify public access to the hosted demo');continue}
+        if(/^(?:language requirements:|all content .*must be in english)/i.test(s)){
+          task(r,'Language',/subtitles/i.test(s)?'Check language and subtitle requirements':s);continue;
+        }
+        if(/^(?:all team members|all required fields)\b/i.test(s)){task(r,/members/.test(s)?'Eligibility':'Form',s.split('.')[0]);continue}
+        if(/\b(?:may not|must not|do not)\b/i.test(s)){task(r,'Restriction',s);continue}
+        if(/\b(?:must click|select|click)\b.*\bsubmit for judging\b/i.test(s)){
+          task(r,'Submit','Submit for judging and check confirmation',{extraRows:rows.filter(q=>q!==r&&/\b(?:submit for judging|submitted successfully)\b/i.test(q.text))});continue;
+        }
+        if(/^check the box/i.test(s)){task(r,'Terms',s);continue}
+        if(/^(?:project (?:page form|submission)|navigating the|submitting your|in order for|once you.re ready|check with your local)/i.test(s)){context(r);continue}
+      }
+      if(/\b(?:demo(?:nstration)? video|video (?:presentation|demo)|record a .{0,30}video)\b/i.test(s)&&!/\b(?:announced|finalists?|examples?|optional)\b/i.test(s)){
+        const duration=s.match(/\b(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten)[- ](?:minutes?|seconds?|mins?|secs?)\b/i)?.[0];
+        const extraRows=[];
+        for(const q of rows.slice(r.index+1)){
+          if(!/^(?:(?:both )?(?:mp4|mov|webm)\b|video must|present as if|judges will not|videos? must be (?:hosted|uploaded))/i.test(rowText(q)))break;
+          extraRows.push(q);
+        }
+        const formats=[r,...extraRows].map(q=>q.text).join(' ').match(/\b(MP4|MOV|WEBM)\s+or\s+(MP4|MOV|WEBM)\b/i);
+        const question=s.match(/\bquestion \d+/i)?.[0];
+        task(r,'Demo','Record the video'+(duration?' · '+duration:'')+(question?' · '+question:''),{extraRows,minutes:30,choices:formats?.slice(1)});continue;
+      }
+      const testing=s.match(/\b((?:a )?(?:link to (?:your|the) (?:app|site|project)|(?:app|site|demo) (?:url|link))) or ((?:testing|test|setup) instructions)\b/i);
+      if(testing){
+        task(r,'Choice','Show how to test the project',{choices:testing.slice(1)});continue;
+      }
+      if(/^(?:a |an )?(?:public|open[- ]source) (?:github |gitlab )?repo(?:sitory)?\b/i.test(s)){
+        task(r,'Code','Provide the '+(/open[- ]source/i.test(s)?'open-source':'public')+' repository'+(/\breadme\b/i.test(s)?' with a README':''));continue;
+      }
+      if(/^(?:a |an )?(?:text|project) description\b/i.test(s)){
+        task(r,'Description','Describe the project and its features');continue;
+      }
+      if(/\b(?:URL (?:to|of) (?:your|the) (?:hosted|deployed)|try it out link)\b/i.test(s)){task(r,'Site','Provide the hosted project URL');continue}
+      if(/\b(?:URL to |link to |^public |^code ).{0,35}repo(?:sitory)?\b/i.test(s)){
+        task(r,'Code',/public|open source/i.test(s)?'Provide the public repository URL':'Provide the repository URL');continue;
+      }
+      if(/\brepository must\b/i.test(s)){
+        task(r,'Code','Check the required repository contents and access');
+        if(/licen[cs]e/i.test(s))task(r,'Licence','Check the repository licence');continue;
+      }
+      if(/^(?:architecture diagram|system diagram)\s*:/i.test(s)){
+        task(r,/diagram/i.test(s)?'Diagram':'Description',s.split(':')[0]);continue;
+      }
+      if(/^select\b.*\bchallenge\b/i.test(s)){task(r,'Challenge',s);continue}
+      if(/\bcomplete[ds]?\b.*\bsubmission form\b/i.test(s)){task(r,'Form','Complete the submission form');continue}
+      if(/^functional prototypes?\b/i.test(s)){task(r,'Build',s.split('.')[0]);continue}
+      if(/\b(?:top \d+|shortlisted|finalists?)\b/i.test(s)&&!/\bsubmit\b/i.test(s)){optional(r);continue}
+      if(/^(?:phase \d|results announced|grand finale|hackathon begins|physical @|\d+-hour sprint|registration fee|\d+\s*[–-]\s*\d+ [a-z]{3}|official problem statements|this national.level hackathon|workshops and the hackathon|RM\d+|what kind of projects|who can participate|is the competition|what is the registration fee)/i.test(s)){context(r);continue}
+    }
   }
 
   function localPlan(brief,override) {
@@ -321,10 +1028,16 @@ window.BKPlanner = (() => {
     const header = /^(?:#\s*|(?:project|projek|title|tajuk)\s*:\s*)/i;
     const opening = first.match(/^(?:i[’']m|we[’']re|i am|we are)\s+opening (?:an? )?(.+?)(?: (?:next|this) (?:month|week|year))?[.!…]*$/i);
     const raw = opening ? opening[1]+' launch' : first.replace(header,'').replace(/^(?:(?:i|we) (?:want|need) to |let[’']s |saya nak |nak )/i,'');
-    const kind=override||kindOf(brief,chat,messages);
+    const rows=documentRows(brief);
+    const structured=!override&&!chat&&documentKind(brief,rows);
+    const kind=override||structured||kindOf(brief,chat,messages);
     const shortName=kind==='list' || kind==='template' ? raw : raw.split(/[.!?]\s+|\s+(?=by |due |before |sebelum |with \w+ (?:academic )?sources?)/i)[0]
       .replace(/^(?:submit|write|enter|hantar|tulis) (?:an? )?/i,'');
     const name = line((shortName||raw).replace(/[.!…]+$/, '').replace(/^./u, c=>c.toUpperCase()),100);
+    if(structured){
+      const plan=documentPlan(brief,rows,kind,name);
+      if(plan)return plan;
+    }
     if(kind==='ask')return {ask:true};
     if(kind==='list'){
       if(header.test(first)&&messages.length>1)messages.shift();
@@ -339,19 +1052,22 @@ window.BKPlanner = (() => {
         if(!d.due&&!d.issue&&shared?.due)d={...shared,inferred:true};
         const action=who.prefix?body.slice(who.prefix).replace(/^[:,\s]+/,''):body;
         return {title:line(action||body,200),detail:body.length>200?body:'',status:m.type,tag:'',source:line(body,500),
-          assignee:who.assignee,due:d.due,dueTime:d.dueTime,minutes:25,priority:m.type==='idea'?'later':'should',
+          assignee:who.assignee,...scheduleOf(d),minutes:25,priority:m.type==='idea'?'later':'should',
           issue:d.issue || (who.self&&!who.assignee?'Who made this commitment?':''),
-          review:d.inferred||!!(who.assignee&&!who.prefix)};
+          review:d.inferred||!!d.cutoff||!!(who.assignee&&!who.prefix)};
       });
-      return {name,kind,brief:chat?[...messages.map(m=>m.body),common===last.body&&shared?.due&&!messages.includes(last)?common:''].filter(Boolean).join('\n'):brief,cards,
+      return {name,kind,brief:chat?[...messages.map(m=>m.body),common===last.body&&shared?.due&&!messages.includes(last)?common:''].filter(Boolean).join('\n'):brief,cards:combineUpdates(cards),
         source:chat?'Chat draft · Check the tasks and owners':'List draft · Check each item'};
     }
     const date=deadline(brief);
     if(['assignment','entrant','launch'].includes(kind)){
       const cards=outputs(brief,kind),constraints=[];
+      applyCutoffs(brief,cards,date);
+      const coverage=collectCoverage(brief,cards);
       const quantities=[...brief.matchAll(counts)].filter(m=>!/APA\s*$/i.test(brief.slice(0,m.index)));
       const unique=pattern=>new Set(quantities.filter(m=>pattern.test(m[2])).map(m=>m[1]));
       for(const [pattern,label] of [[/words?|perkataan/i,'word count'],[/pages?|halaman/i,'page count'],[/references?|sources?|sumber|rujukan/i,'source count'],[/minutes?|minit|mins?/i,'duration']]){
+        if(label==='duration'&&cards.filter(c=>c.tag==='Demo'&&c.required).length===unique(pattern).size)continue;
         if(unique(pattern).size>1)constraints.push('More than one '+label+' found. Check the limits in the project brief.');
       }
       if(kind==='entrant'&&!/\b(?:submit|submission|hantar|devpost|deadline)\b/i.test(brief))
@@ -359,7 +1075,7 @@ window.BKPlanner = (() => {
       if(kind==='assignment'&&!/\b(?:rubric|marking|marks|gred|pemarkahan)\b|%/i.test(brief))
         constraints.push('Check the original marking criteria before you submit.');
       if(!date.due&&!date.issue&&kind!=='launch')constraints.unshift('No deadline found. Check the brief or leave the plan undated.');
-      return {name,kind,date,brief,cards,constraints,source:typeNames[kind]};
+      return {name,kind,date,brief,cards,coverage,constraints,source:typeNames[kind]};
     }
     const [,type,suggestions]=recipes.find(([pattern,title])=>kind==='event'?title==='Event':!pattern||pattern.test(first));
     const cards=suggestions.map(([title,detail,tag],i)=>({...suggested(title,tag,25,detail),status:i?'upcoming':'idea'}));
@@ -376,10 +1092,173 @@ window.BKPlanner = (() => {
         return { title, status: c.status === 'upcoming' ? 'upcoming' : 'idea',
           detail: typeof c.detail === 'string' ? clean(c.detail).trim().slice(0, 8000) : '', tag: line(c.tag, 35) };
       });
-      return { name, brief, cards, source: 'AI draft · ' + usage };
+      // A generated action does not prove that an instruction has been covered.
+      return { name, brief, cards, coverage:collectCoverage(brief,cards), source: 'AI draft · ' + usage };
     } catch { throw new Error('The response wasn’t a readable plan. Try the local preview or send again.'); }
   }
 
+  const arrayOf=value=>Array.isArray(value)?value:[];
+  const linked=(r,cards)=>r?.key&&cards.find(c=>c.ruleKey===r.key);
+  const needsChoice=c=>c?.required&&arrayOf(c.choices).length&&!c.choices.includes(c.choice);
+  function disposition(r,cards){
+    const c=linked(r,cards);
+    if(r?.state==='covered'&&c?.required)return 'covered';
+    return ['excluded','optional'].includes(r?.state)?r.state:'unresolved';
+  }
+  function unresolved(a){
+    return arrayOf(a.canvas?.coverage??a.coverage).filter(r=>disposition(r,a.cards)==='unresolved').length+
+      a.cards.filter(needsChoice).length;
+  }
+  function coverageFields(c){
+    return Object.fromEntries(['ruleKey','choices','choice','cutoff','revisions'].filter(k=>c[k]!=null).map(k=>[k,c[k]]));
+  }
+  function newRequirement(text){
+    const match=alt.exec(text);
+    return {...(match?{choices:choicesFor(match,text)}:{}),...suggested(line(text,200),'Brief',15,text),source:line(text,500),priority:'must',required:true,ruleKey:crypto.randomUUID()};
+  }
+  // Move a source to a new card or make an explicit exception. A shared card
+  // remains required while any of its other instructions still need checking.
+  function bind(rows,cards,i,value){
+    const row=rows[i],before=linked(row,cards);
+    let c;
+    if(value==='new'){
+      if(cards.length>=100)throw Error('Link to an existing card or remove a card first.');
+      c=newRequirement(row.text);
+      cards.push(c);
+    }else if(value.startsWith('link:'))c=cards[Number(value.slice(5))];
+    if(c){
+      const match=alt.exec(row.text);
+      if(match&&!arrayOf(c.choices).length)c.choices=choicesFor(match,row.text);
+      c.ruleKey ||= crypto.randomUUID();
+      c.required=true;c.priority='must';
+      if(c.status==='idea')c.status='upcoming';
+      c.checkedAt='';c.checkedBy='';
+      row.key=c.ruleKey;
+    }
+    row.state=c?'covered':value;
+    if(before&&before!==c&&!rows.some(r=>r.key===before.ruleKey&&r.state==='covered')){
+      before.required=false;
+      if(before.priority==='must')before.priority='later';
+    }
+  }
+  function instructions({h,field},cards,rows,update,choice){
+    const n=unresolved({cards,canvas:{coverage:rows}});
+    const root=h('details','pl-brief pl-coverage',h('summary','', 'Brief coverage · '+(n?n+' unresolved':rows.length+' instructions')),
+      h('p','ws-hint','Check each line against the original. Covered means linked to a required card. Mark extra conditions unresolved until you map or exclude them.'));
+    root.open=!!n;
+    const error=h('p','pl-issue'),shownChoices=new Set();
+    // Keep decisions within reach on a phone without changing source indices.
+    const rest=n&&rows.length>8?h('details','pl-other'):null;
+    for(const [i,r] of rows.entries()){
+      const c=linked(r,cards),state=disposition(r,cards);
+      const target=h('select','ws-input');
+      for(const [k,title] of [['unresolved','Unresolved'],['optional','Optional'],['excluded','Excluded'],['new','Make a required card']])
+        target.add(new Option(title,k,false,state===k));
+      cards.forEach((t,j)=>target.add(new Option('Covered · '+(j+1)+'. '+t.title,'link:'+j,false,state==='covered'&&c===t)));
+      target.setAttribute('aria-label','Instruction '+(i+1));
+      target.onchange=async()=>{
+        try{await update(i,target.value);}
+        catch(e){target.value=state==='covered'?'link:'+cards.indexOf(c):state;error.textContent=e.message;}
+      };
+      const group=h('div','pl-instruction',h('span',state==='unresolved'?'pl-issue':'',r.text),target);
+      if(c&&state==='covered')group.append(h('small','ws-hint',c.title));
+      const showChoice=c&&state==='covered'&&arrayOf(c.choices).length&&!shownChoices.has(c);
+      if(showChoice){
+        shownChoices.add(c);
+        const options=h('select','ws-input');
+        options.add(new Option('Choose an output…',''));
+        c.choices.forEach(v=>options.add(new Option(v,v,false,c.choice===v)));
+        options.onchange=async()=>{try{await choice(c,options.value);}catch(e){error.textContent=e.message;}};
+        group.append(field('Selected output',options));
+      }
+      if(c&&when(c))group.append(h('small','ws-hint',cutoffLabel(c)||'Due · '+when(c)));
+      if(rest&&state!=='unresolved'&&!(showChoice&&needsChoice(c)))rest.append(group);
+      else root.append(group);
+    }
+    if(rest?.childElementCount){
+      rest.prepend(h('summary','','Other instructions · '+rest.childElementCount));
+      root.append(rest);
+    }
+    root.append(error);
+    return root;
+  }
+  function history(h,c){
+    return arrayOf(c.revisions).filter(r=>r?.text).map(r=>h('p','ws-hint',r.action+' · '+r.text+(r.before?' · Previously '+r.before:'')+(r.source?' · '+r.source:'')));
+  }
+  function coveragePanel(a,paint){
+    const {h,field,button,cards,canvas}=a,rows=arrayOf(canvas.coverage).map(r=>typeof r?.text==='string'?r:{text:'Check this missing instruction.',state:'unresolved'});
+    const box=h('div','pl-audit');
+    const refresh=()=>{
+      const expanded=box.querySelector('.pl-other')?.open;
+      paint();
+      const fresh=document.querySelector('.fn-review[open] .pl-coverage');
+      if(fresh)fresh.open=true;
+      if(expanded&&fresh?.querySelector('.pl-other'))fresh.querySelector('.pl-other').open=true;
+    };
+    if(rows.length)box.append(instructions(a,cards,rows,async(i,value)=>{
+      const next=cards.map(c=>({...c})),coverage=rows.map(r=>({...r}));
+      bind(coverage,next,i,value);
+      for(const c of next)if(!c.id)Object.assign(c,{id:crypto.randomUUID(),createdAt:new Date().toISOString(),checklist:[]});
+      await a.commit({cards:next,canvas:{...canvas,coverage,submittedAt:''}});
+      refresh();
+    },async(c,choice)=>{
+      await a.patch(c.id,{choice,checkedAt:'',checkedBy:''});refresh();
+    }));
+    if(!cards.length)return box;
+    const sel=h('select','ws-input'),notice=h('textarea','ws-input'),result=h('div','pl-update');
+    notice.maxLength=500;notice.rows=2;
+    notice.placeholder='e.g. Farid will do the slides instead. Due 20 December 2026 at 5 pm UTC.';
+    cards.forEach((c,i)=>sel.add(new Option(c.title,String(i))));
+    const before=h('p','ws-hint');
+    const clear=()=>{
+      const c=cards[Number(sel.value)];
+      before.textContent='Current · '+([c.assignee,when(c)].filter(Boolean).join(' · ')||'No owner or deadline');
+      result.replaceChildren();
+    };
+    clear();sel.onchange=notice.oninput=clear;
+    const preview=button('Review update',null,()=>{
+      clear();
+      const c=cards[Number(sel.value)],text=line(notice.value,500);
+      if(!text)throw Error('Enter the changed instruction.');
+      const p=proposalFor(text);
+      const proposed=[p.assignee,cutoffLabel(p)||when(p),p.issue].filter(Boolean).join(' · ');
+      const replace=button('Replace',null,async()=>{
+        const next=revised(c,p,'replace');
+        if(!p.assignee&&!p.due){
+          next.source=text;
+          next.title=line(text,200);
+          delete next.choices;delete next.choice;
+          const choice=alt.exec(text);
+          if(choice){
+            next.choices=choicesFor(choice,text);
+            next.ruleKey ||= crypto.randomUUID();
+          }
+        }
+        const coverage=rows.map(r=>c.ruleKey&&r.key===c.ruleKey&&!p.assignee&&!p.due?{...r,text}:r);
+        if(arrayOf(next.choices).length&&!coverage.some(r=>r.key===next.ruleKey)){
+          coverage.push({text,key:next.ruleKey,state:'covered'});
+          next.required=true;
+        }
+        await a.commit({cards:cards.map(t=>t===c?{...next,checkedAt:'',checkedBy:''}:t),canvas:{...canvas,coverage,submittedAt:''}});
+        paint();
+      },'ws-btn main');
+      replace.disabled=!!p.issue;
+      const add=button('Add as new',null,async()=>{
+        const t={...newRequirement(text),assignee:p.assignee||'',...scheduleOf(p),id:crypto.randomUUID(),createdAt:new Date().toISOString(),checklist:[]};
+        const coverage=[...rows,{text,key:t.ruleKey,state:'covered'}];
+        await a.commit({cards:[...cards,t],canvas:{...canvas,coverage,submittedAt:''}});
+        paint();
+      });
+      add.disabled=!!p.issue;
+      result.append(h('p','',text),h('p','pl-issue',proposed?'Proposed · '+proposed:'Replace the title and instruction of this card.'),
+        h('div','fn-row',replace,add,button('Ignore',null,()=>{notice.value='';clear();})));
+    },'ws-btn outline');
+    const audit=cards.flatMap(c=>arrayOf(c.revisions).length?[h('strong','',c.title),...history(h,c)]:[]);
+    box.append(h('details','pl-brief pl-notice',h('summary','','Review a new notice'),field('Affected card',sel),before,
+      field('New instruction',notice),preview,result));
+    if(audit.length)box.append(h('details','pl-brief',h('summary','','Previous instructions'),audit));
+    return box;
+  }
   function open({ prompt = '', file, modal, h, button, tool, icon, field, input, settings, create }) {
     const chat = window.BKChat;
     const m = modal('Plan a project', 'ws-planner');
@@ -548,7 +1427,20 @@ window.BKPlanner = (() => {
       const name = input(draft.name, 'Project name', 100);
       const brief = area(draft.brief, 3, 8000);
       name.oninput = () => { draft.name = name.value; };
+      const original=draft.brief;
       brief.oninput = () => { draft.brief = brief.value; };
+      brief.onchange = () => {
+        if(!draft.coverage)return;
+        const text=clean(brief.value.trim());
+        const added=(draft.structured?documentRows(text).map(r=>r.text):parts(text)).filter(s=>!draft.coverage.some(r=>r.text===s));
+        if(added.length+draft.coverage.length>250){
+          brief.value=draft.brief=original;
+          m.error.textContent='Too many instructions. Use a shorter section.';
+          return;
+        }
+        for(const text of added)draft.coverage.push({text,state:'unresolved'});
+        redrawCoverage();
+      };
       const cards = h('div','pl-cards'), count=h('strong','pl-count');
       const add = button('Add card','plus',()=>{
         draft.cards.push(suggested('','',25,''));
@@ -568,7 +1460,7 @@ window.BKPlanner = (() => {
       const schedule=h('div','pl-schedule',
         h('div','pl-meta',field('Deadline',deadlineInput),field('Time · '+zone,clock),field('Minutes / day',budget)),
         load);
-      const review=h('div','pl-attention');
+      const review=h('div','pl-attention'),audit=h('div','pl-audit');
       const confirm=h('input');confirm.type='checkbox';
       const confirmation=h('label','pl-confirm',confirm,'I’ve checked the suggested dates and owners.');
       confirm.oninput=()=>{m.error.textContent='';};
@@ -577,8 +1469,54 @@ window.BKPlanner = (() => {
       if(draft.kind && draft.kind!=='list')alternatives.append(button('Use as list',null,()=>preview('list')));
       else if(draft.kind==='list'&&draft.fromSteps)alternatives.append(button('Suggest steps',null,()=>preview(draft.fromSteps)));
       page('Review your plan',alternatives,field('Project name',name),briefPanel,date?schedule:null,
-        review,confirmation,h('div','pl-bar',count,add),cards);
+        review,audit,confirmation,h('div','pl-bar',count,add),cards);
       const manualWork=draft.manualWork ||= new Set(), manualDue=draft.manualDue ||= new Set();
+      function redrawCoverage(){
+        const expanded=audit.querySelector('.pl-other')?.open;
+        audit.replaceChildren();
+        const rows=draft.coverage||[];
+        if(rows.length)audit.append(instructions({h,field},draft.cards,rows,(i,value)=>{
+          bind(rows,draft.cards,i,value);
+          draw();audit.querySelector('.pl-coverage').open=true;
+        },(c,v)=>{c.choice=v;redrawCoverage();audit.querySelector('.pl-coverage').open=true;}));
+        if(expanded&&audit.querySelector('.pl-other'))audit.querySelector('.pl-other').open=true;
+        if(date?.cutoff)audit.append(h('p','ws-hint',cutoffLabel(date)));
+        const actions=(p,fn)=>{
+          const b=(caption,action)=>button(caption,null,()=>{fn(action);confirm.checked=false;m.error.textContent='';draw();});
+          return h('div','pl-notice pl-attention',h('p','',p),h('div','pl-examples',b('Replace','replace'),b('Add as new','add'),b('Ignore','ignore')));
+        };
+        function addNotice(p){
+          if(draft.cards.length>=limit)throw Error('This brief has too many tasks. Shorten it first.');
+          const t={...newRequirement(p.text),...scheduleOf(p),assignee:p.assignee||'',fixedDue:true};
+          draft.cards.push(t);
+          if(draft.coverage)rows.push({text:p.text,state:'covered',key:t.ruleKey});
+        }
+        if(date?.proposal){
+          const p=date.proposal,old=date.previous;
+          audit.append(actions(old.text+' → '+p.text,action=>{
+            const selected=action==='replace'?p:old;
+            const target=draft.cards.find(c=>c.required);
+            if(action==='add')addNotice(p);
+            if(target){
+              target.revisions=[{text:p.text,action,before:when(old),source:old.text}];
+              for(const r of rows){
+                if(r.text===old.text)Object.assign(r,{state:action==='replace'?'excluded':'covered',key:action==='replace'?'':target.ruleKey});
+                if(r.text===p.text&&!r.key)Object.assign(r,{state:action==='replace'?'covered':'excluded',key:action==='replace'?target.ruleKey:''});
+              }
+            }
+            Object.assign(date,scheduleOf(selected));delete date.proposal;
+            deadlineInput.value=date.due;clock.value=date.dueTime;
+          }));
+        }
+        for(const c of draft.cards)if(c.proposal){
+          const p=c.proposal;
+          const change=[c.assignee,when(c)].filter(Boolean).join(' · ')+' → '+[p.assignee||c.assignee,when(p)||when(c)].filter(Boolean).join(' · ');
+          audit.append(actions(c.source+' · '+p.text+' · '+change,action=>{
+            if(action==='add')addNotice(p);
+            Object.assign(c,revised(c,p,action));delete c.proposal;
+          }));
+        }
+      }
       function recalc() {
         if(!date)return;
         date.due=deadlineInput.value;date.dueTime=clock.value;
@@ -588,9 +1526,18 @@ window.BKPlanner = (() => {
         const today=dayKey(new Date());
         let total=0;
         const cursor=end?new Date(end+'T12:00:00'):null;
+        // Staged guides have independent deadlines. Schedule work backwards
+        // from each one and share the same daily budget across the stages.
+        const staged=draft.structured&&draft.cards.some(c=>c.fixedDue&&c.due);
+        const booked=new Map();
+        if(staged)for(const c of manualWork){
+          if(draft.cards.includes(c)&&validDay(c.workDate)&&c.status!=='idea'&&c.priority!=='later')
+            booked.set(c.workDate,(booked.get(c.workDate)||0)+(c.minutes||25));
+        }
         let used=0,over=false,tooLong=false;
         for(const c of [...draft.cards].reverse()){
-          if(!manualDue.has(c)){
+          if(!manualDue.has(c)&&!c.fixedDue){
+            if(c.cutoff||date.cutoff)c.cutoff=date.cutoff;
             c.due=c.status==='idea'?'':end;c.dueTime=c.status==='idea'?'':date.dueTime;
           }
           if(c.status==='idea'||c.priority==='later'){if(!manualWork.has(c))c.workDate='';continue;}
@@ -602,6 +1549,18 @@ window.BKPlanner = (() => {
               used=(c.workDate===dayKey(cursor)?used:0)+duration;
               cursor.setTime(+new Date(c.workDate+'T12:00:00'));
             }
+            continue;
+          }
+          if(staged){
+            if(!c.due||c.due<today){c.workDate='';continue;}
+            const work=new Date(c.due+'T12:00:00');
+            let key=c.due;
+            while(key>today&&booked.has(key)&&booked.get(key)+duration>allowance){
+              work.setDate(work.getDate()-1);key=dayKey(work);
+            }
+            c.workDate=key;
+            booked.set(key,(booked.get(key)||0)+duration);
+            if(booked.get(key)>allowance)over=true;
             continue;
           }
           if(!cursor){c.workDate='';continue;}
@@ -617,7 +1576,7 @@ window.BKPlanner = (() => {
         }
         const hours=Math.floor(total/60), mins=total%60;
         const duration=[hours&&hours+'h',mins&&mins+'m'].filter(Boolean).join(' ')||'0m';
-        load.textContent=duration+' estimated. '+(!end?'Add a deadline for suggested work dates.':over?'More work than time. Review scope or increase daily time.':'Work dates are suggestions. Edit them on any card.');
+        load.textContent=duration+' estimated. '+(!end&&!staged?'Add a deadline for suggested work dates.':over?'More work than time. Review scope or increase daily time.':'Work dates are suggestions. Edit them on any card.');
         if(tooLong)load.textContent+=' A task exceeds your daily time. Split it into smaller tasks or increase the budget.';
         load.classList.toggle('pl-issue',over||tooLong);
       }
@@ -634,7 +1593,7 @@ window.BKPlanner = (() => {
       }
       for(const c of [budget,clock,deadlineInput])c.oninput=()=>{if(c!==budget)confirm.checked=false;draw();};
       function draw(){
-        recalc();attention();
+        recalc();attention();redrawCoverage();
         add.disabled=draft.cards.length>=limit;
         const n=draft.cards.length,r=draft.cards.filter(c=>c.required).length;
         count.textContent=n+' card'+(n===1?'':'s')+(r?' · '+r+' required':'');
@@ -709,19 +1668,20 @@ window.BKPlanner = (() => {
             const list=[card.assignee&&'@'+card.assignee,card.workDate&&'Work '+card.workDate,
               card.due&&'Due '+card.due+(card.dueTime?' '+card.dueTime:''),card.minutes&&card.minutes+' min',count&&'After '+card.dependsOn.map(i=>'#'+(i+1)).join(', '),card.tag].filter(Boolean);
             summary.replaceChildren('#'+(index+1)+' · ',badge,list.length?' · '+list.join(' · '):'');
-            warning.textContent=card.issue||'';
+            warning.textContent=[card.issue,card.fixedDue&&cutoffLabel(card),...arrayOf(card.revisions).map(r=>r.action+' · '+r.text+' · Previously '+r.before)].filter(Boolean).join(' · ');
           };
           required.oninput=()=>{
             card.required=required.checked;
             if(required.checked){card.priority=priority.value='must';if(status.value==='idea')card.status=status.value='upcoming';}
             const r=draft.cards.filter(c=>c.required).length;
             count.textContent=n+' card'+(n===1?'':'s')+(r?' · '+r+' required':'');
-            recalc();refreshDates();attention();
+            recalc();refreshDates();attention();redrawCoverage();
           };
           for(const f of [due,time])f.addEventListener('input',()=>{
             manualDue.add(card);
             if(card.due&&/^(Check dates|Confirm the exact)/.test(card.issue||''))card.issue='';
-            attention();
+            if(draft.structured){recalc();refreshDates();}
+            attention();redrawCoverage();
           });
           who.addEventListener('input',()=>{if(who.value&&card.issue==='Who made this commitment?')card.issue='';attention();});
           work.addEventListener('input',()=>manualWork.add(card));
@@ -746,6 +1706,7 @@ window.BKPlanner = (() => {
         if(saving)return;
         m.error.textContent='';
         if(!name.value.trim()){name.focus();throw new Error('Give the project a name.');}
+        if(date?.proposal||draft.cards.some(c=>c.proposal))throw Error('Choose Replace, Add as new or Ignore for each notice.');
         if(!draft.cards.length)throw new Error('Add a card to this plan.');
         if(date&&(!budget.value||!budget.checkValidity())){budget.focus();throw Error('Choose 1 to 1,440 minutes per day.');}
         if(date&&clock.value&&!deadlineInput.value){deadlineInput.focus();throw Error('Set a date for this time or clear the time.');}
@@ -765,11 +1726,11 @@ window.BKPlanner = (() => {
         }
         const plan={
           budget:date?Number(budget.value):undefined,
-          name:line(name.value,100),brief:clean(brief.value.trim()),
+          name:line(name.value,100),brief:clean(brief.value.trim()),coverage:draft.coverage,
           cards:draft.cards.map(c=>({
             title:line(c.title,200),status:c.status,detail:clean(c.detail.trim()),tag:line(c.tag,35),
             minutes:c.minutes||25,priority:c.priority||'should',required:!!c.required,
-            dependsOn:c.dependsOn||[],source:line(c.source,500),
+            dependsOn:c.dependsOn||[],source:line(c.source,500),...coverageFields(c),
             ...(c.assignee?.trim()&&{assignee:line(c.assignee,60)}),...(c.due&&{due:c.due}),
             ...(c.dueTime&&{dueTime:c.dueTime}),...(c.workDate&&{workDate:c.workDate})
           }))
@@ -790,5 +1751,5 @@ window.BKPlanner = (() => {
     m.show(m.body.contains(description)?description:undefined);
     if(file)importBrief(file);
   }
-  return {open,examples,localPlan,reviewHint};
+  return {open,examples,localPlan,reviewHint,coverageFields,coveragePanel,unresolved};
 })();

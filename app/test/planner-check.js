@@ -7,7 +7,8 @@ const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const read = file => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
 const resources = {
-  '/': '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/planner.css"><script src="/secrets.js"></script><script src="/chat.js"></script><script src="/icons.js"></script><script src="/planner.js"></script><body></body>',
+  '/': '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/appearance.css"><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/planner.css"><script src="/secrets.js"></script><script src="/chat.js"></script><script src="/icons.js"></script><script src="/planner.js"></script><body></body>',
+  '/appearance.css': read('web/appearance.css'),
   '/app.css': read('web/app.css'),
   '/workspace.css': read('app/src/workspace.css'),
   '/planner.css': read('app/src/planner.css'),
@@ -89,7 +90,9 @@ async function run(browser, width) {
     assert(await page.locator('.ws-planner[open] .ws-body').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     if (process.argv[2]) await page.screenshot({ path:path.join(process.argv[2], name + '-' + width + '.png'), animations: 'disabled' });
   };
-  const cards = page.locator('.pl-card');
+  // A closed dialog is removed on the next close event. Count only the
+  // current draft when switching examples in quick succession.
+  const cards = page.locator('.ws-planner[open] .pl-card');
   await shot('prompt');
   await click('WhatsApp');
   await click('Preview plan');

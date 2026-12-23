@@ -112,7 +112,9 @@ window.BKNotes = (() => {
         await api.materialize();
         if (store.io.get(dest) !== original) throw new Error('This note changed elsewhere. Copy your edits and reopen it.');
         const removed = await brain.writeNote(project, dest, text);
+        if(current)BKPassages.local(api,relative(dest)).save(baseline);
         load(dest, true);
+        await BKPassages.recheck(api);
         status.textContent = removed.length ? 'Saved. Redacted ' + removed.length + ' possible secrets.' : 'Saved';
       } finally {
         busy = false;
@@ -208,5 +210,6 @@ window.BKNotes = (() => {
     });
     canvas.querySelector('svg').setAttribute('aria-label', 'Project map. Press Enter to select, then Enter again to open. Arrow keys pan, plus and minus zoom, 0 fits.');
   }
-  return { open, map };
+  const wiki = (api, surface, path) => window.BKWiki.wiki(api, surface, path, source);
+  return { open, map, wiki };
 })();

@@ -4,6 +4,7 @@ window.BKAssistant = (() => {
   const actions = {
     brief: ['Agent brief', 'Write a concise coding brief with the goal, constraints, steps, acceptance checks and unresolved questions.'],
     draft: ['Write a draft', 'Produce the work requested as an editable text draft. Use the supplied facts, identify missing details with placeholders and do not claim external actions, research or verification.'],
+    connect: ['Suggest connections', 'Suggest links between the selected cards. For each suggestion name both cards, choose one relationship (blocks, supports, contradicts or references), give a reason from the supplied text, and identify anything that needs confirmation. Never imply that links have been saved.'],
     summarize: ['Summarise', 'Summarise the chosen cards into a short progress update with decisions, open questions and next actions.'],
     ask: ['Ask a question', 'Answer the question directly. Ground your answer in any supplied cards.'],
     plan: ['Plan tasks', 'Turn the ideas into an ordered, achievable task plan. Reuse a short tag for each workstream.'],

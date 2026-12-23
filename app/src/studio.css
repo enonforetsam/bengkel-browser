@@ -8,20 +8,20 @@
 .st-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
 .st-stack h3,.st-stack h4{margin:0;font:650 16px/1.25 var(--font-display);letter-spacing:-.02em}
 .st-stack h3{font-size:20px}
-.st-intro{display:grid;gap:5px;position:relative;isolation:isolate;overflow:hidden;padding:14px 15% 14px 15px;border-radius:6px;background:var(--surface-sunk);border:1px solid var(--border)}
+.st-intro{display:grid;gap:5px;position:relative;isolation:isolate;overflow:hidden;padding:14px 15% 14px 15px;border-radius:var(--radius-sm);background:var(--surface-sunk);border:var(--bk-edge) var(--border)}
 .st-intro::after{content:'';position:absolute;inset:0 0 0 auto;width:17%;background:radial-gradient(circle,var(--accent) 1.1px,transparent 1.35px) top left/5px 5px;mask-image:linear-gradient(100deg,transparent 15%,#000);z-index:-1;opacity:.72}
 .st-between,.st-row,.st-line{display:flex;align-items:center;gap:6px;min-width:0}
 .st-between,.st-row{flex-wrap:wrap}
 .st-between{justify-content:space-between}
-.st-saved{display:grid;gap:4px;padding:12px;border-left:3px solid var(--ok);background:var(--surface-sunk);font:500 14px/1.4 var(--font-ui);overflow-wrap:anywhere}
+.st-saved{display:grid;gap:4px;padding:12px;background:var(--surface-sunk);font:500 14px/1.4 var(--font-ui);overflow-wrap:anywhere}
 .st-saved strong{color:var(--ok);font-size:13px}
-.st-privacy{padding:10px 12px;background:var(--surface-sunk);border-left:3px solid var(--accent);color:var(--fg)}
+.st-privacy{padding:10px 12px;background:var(--surface-sunk);color:var(--fg)}
 .st-desk .ws-actions .ws-btn{min-height:44px}
-.st-row>.ws-btn{border:1px solid var(--border)}
+.st-row>.ws-btn{border:var(--bk-edge) var(--border)}
 .st-row>.ws-btn.st-switch[aria-pressed=true]{color:var(--accent);background:var(--accent-tint)}
 .st-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .st-stat{font:500 12px/1.45 var(--font-mono);color:var(--fg-muted)}
-.st-list{background:var(--surface-sunk);border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.st-list{background:var(--surface-sunk);border:var(--bk-edge) var(--border);border-radius:var(--radius-md);overflow:hidden}
 .st-list>.ws-hint{padding:14px}
 .st-list>.st-line,.st-list>.st-check{padding:11px 14px;gap:12px;border-bottom:1px solid var(--border)}
 .st-list>:last-child{border-bottom:0}
@@ -36,8 +36,8 @@
 .st-check input{margin:0;width:17px;height:17px;accent-color:var(--accent-fill);flex:none}
 .st-card{display:grid;min-width:0;gap:3px;font:540 14px/1.38 var(--font-ui);overflow-wrap:anywhere}
 .st-card small{font:430 12px/1.5 var(--font-ui);color:var(--fg-muted)}
-.st-thumb{width:48px;height:44px;border-radius:4px;object-fit:cover}
-.st-text{font:430 13px/1.65 var(--font-mono);margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-sunk);border:1px solid var(--border);border-radius:6px;user-select:text}
+.st-thumb{width:48px;height:44px;border-radius:var(--radius-sm);object-fit:cover}
+.st-text{font:430 13px/1.65 var(--font-mono);margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-sunk);border:var(--bk-edge) var(--border);border-radius:var(--radius-sm);user-select:text}
 .st-desk .ws-actions .ws-btn:first-child:not(:only-child){margin-right:auto}
 @media(max-width:580px){
   .st-pair{grid-template-columns:minmax(0,1fr)}
@@ -52,17 +52,26 @@
   .st-row .ws-btn{flex:auto}
 }
 
-/* Mirrored verbatim in the offline HTML. No web fonts or external assets. */
-.st-print{display:block;box-sizing:border-box;background:#faf6ee;color:#24211d;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere;isolation:isolate}
+/* The standalone HTML embeds these rules, the mark and the two brand fonts. */
+.st-print{display:block;box-sizing:border-box;background:#f6f9ff;color:#14233e;font:450 16px/1.65 var(--font-ui,system-ui);overflow-wrap:anywhere;isolation:isolate}
 .st-print *{box-sizing:border-box}
-.st-print header{display:block;position:relative;padding:9% 7%;background:#232320;color:#fffaf0;overflow:hidden;isolation:isolate}
-.st-print header::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#ff922e 1.35px,transparent 1.7px) 0 0/5px 5px;mask-image:radial-gradient(70% 180% at 113% 31%,black 17%,transparent 66%)}
-.st-print span{display:block;font:bold 12px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e430e}
-.st-print header span{color:#ffaa5d}
-.st-print h1{font:600 clamp(32px,6vw,54px)/1.08 system-ui,sans-serif;letter-spacing:-.055em;max-width:87%;margin:16px 0 0;color:inherit}
-.st-print section{display:block;margin:0 7%;padding:6% 0;border-bottom:1px solid #cec9be}
-.st-print h2{font:500 29px/1.3 Georgia,serif;letter-spacing:-.035em;margin:5px 0 0;color:inherit}
-.st-print h3{font:650 17px/1.35 system-ui,sans-serif;letter-spacing:-.02em;margin:0;color:inherit}
-.st-print p{font:16px/1.65 system-ui,sans-serif;margin:10px 0 0;white-space:pre-wrap;color:#484139}
-.st-print figure{display:block;margin:22px 0 0;border-left:3px solid #e07e2e;padding-left:4%;break-inside:avoid}
+.st-print header{display:block;position:relative;padding:9% 7%;background:#142d60;color:#fff;overflow:hidden;isolation:isolate}
+.st-print header::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#65e1c0 1.35px,transparent 1.7px) 0 0/5px 5px;mask-image:radial-gradient(70% 180% at 113% 31%,black 17%,transparent 66%)}
+.st-print span{display:block;font:700 12px/1.4 var(--font-ui,system-ui);letter-spacing:.1em;text-transform:uppercase;color:#274ac6}
+.st-print header span{display:flex;align-items:center;gap:8px;color:#90f3d9}
+.st-print header span::before{content:"";flex:none;width:28px;height:28px;border-radius:20%;background:#fff url("icon.svg") center/contain no-repeat}
+.st-print h1{font:670 clamp(32px,6vw,54px)/1.08 var(--font-display,system-ui);letter-spacing:-.04em;max-width:87%;margin:16px 0 0;color:inherit}
+.st-print section{display:block;margin:0 7%;padding:6% 0;border-bottom:1px solid #c9d7ef}
+.st-print h2{font:650 29px/1.3 var(--font-display,system-ui);letter-spacing:-.035em;margin:5px 0 0;color:inherit}
+.st-print h3{font:650 17px/1.35 var(--font-display,system-ui);letter-spacing:-.02em;margin:0;color:inherit}
+.st-print p{font:450 16px/1.65 var(--font-ui,system-ui);margin:10px 0 0;white-space:pre-wrap;color:#334664}
+.st-print figure{display:block;margin:22px 0 0;break-inside:avoid}
 .st-print img{display:block;width:auto;height:auto;max-width:100%;margin-top:16px}
+
+/* One-card reply forms are also opened by guests on a phone. */
+.share-view.rp-guest{max-width:620px;overflow-wrap:anywhere}
+.rp-guest .ws-btn,.rp-history summary{min-height:44px}
+.rp-guest .ws-error{padding-inline:0;flex:auto}
+.rp-history{min-width:0;overflow-wrap:anywhere}
+.rp-history summary{padding:12px;cursor:pointer;border:var(--bk-edge) var(--border);border-radius:var(--radius-md);font-size:14px}
+.rp-history>*+*{margin-top:8px}

@@ -50,12 +50,12 @@
 .pl-upload { padding:var(--space-3); border:1px dashed var(--border-strong); border-radius:var(--radius-md) }
 .pl-schedule { display:grid; gap:var(--space-2) }
 .pl-meta .ws-label { justify-content:flex-end }
-.pl-attention,.pl-source { padding:var(--space-2) var(--space-3); border-left:2px solid var(--warn); background:var(--warn-tint) }
+.pl-attention,.pl-source { padding:var(--space-2) var(--space-3); background:var(--warn-tint) }
 .pl-attention,.pl-issue { color:var(--warn); font-size:var(--text-sm); line-height:var(--leading-body) }
 .pl-attention p { margin:0 }
 .pl-attention p+p { margin-top:var(--space-2) }
 .pl-card .pl-issue:not(:empty) { display:block; margin:var(--space-1) var(--space-2) 0 }
-.pl-source { border-left-color:var(--accent); background:var(--accent-tint) }
+.pl-source { background:var(--accent-tint) }
 .pl-source .ws-caption,.pl-required { color:var(--accent); font-weight:600 }
 .pl-source .ws-hint { margin-top:var(--space-1); color:var(--fg) }
 .pl-confirm { display:flex; align-items:center; gap:var(--space-2); font-size:var(--text-base); min-height:38px; cursor:pointer }
@@ -90,4 +90,19 @@
 @media(max-width:370px) {
   .pl-upload { flex-direction:column; align-items:start }
   .pl-meta { grid-template-columns:minmax(0,1fr) }
+}
+
+.pl-audit,.pl-instruction,.pl-notice[open],.pl-update:not(:empty) { display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2);min-width:0;overflow-wrap:anywhere }
+.pl-audit:empty,.pl-audit p:empty,.pl-update:empty { display:none }
+.pl-audit .ws-input { width:100%;min-width:0;max-width:100%;text-overflow:ellipsis }
+.pl-audit .ws-btn { justify-self:start }
+.pl-instruction { padding-block:var(--space-2);font-size:var(--text-sm) }
+.pl-instruction+.pl-instruction { border-top:1px solid var(--border) }
+.pl-instruction select { min-width:0;width:100%;max-width:100%;font-size:var(--text-sm);cursor:pointer }
+.pl-audit summary { color:var(--accent) }
+.pl-notice .pl-examples { margin-top:var(--space-2) }
+.pl-notice textarea { resize:vertical }
+@media(min-width:650px){
+  .pl-instruction { grid-template-columns:1fr minmax(0,1.2fr);align-items:center }
+  .pl-instruction .ws-label,.pl-instruction small { grid-column:1/-1 }
 }

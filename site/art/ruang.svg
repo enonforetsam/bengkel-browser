@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 212">
+  <title>Ruang study rooms — brand proof</title>
+  <rect width="600" height="212" fill="#244add"/>
+  <g fill="none" stroke="#7898ff" stroke-dasharray="5 5">
+    <path d="M0 46H600M0 156H600M79 0V212M521 0V212"/>
+    <circle cx="134" cy="101" r="55"/>
+  </g>
+  <path d="M68 46H90M79 35V57M68 156H90M79 145V167M510 46H532M521 35V57M510 156H532M521 145V167" fill="none" stroke="#c8d7ff" stroke-width="2"/>
+  <g fill="#e3ebff" font-family="monospace" font-size="13" letter-spacing="2">
+    <text x="94" y="28">RUANG / 01</text>
+    <text x="506" y="28" text-anchor="end">PRIMARY MARK</text>
+  </g>
+  <!-- A door, its open frame and a small circular handle. -->
+  <path d="M89 150V78L134 52L179 78V150H160V89L134 74L108 89V150Z" fill="#fff"/>
+  <path d="M115 95L153 82V143L115 156Z" fill="#8ff2d8"/>
+  <circle cx="143" cy="116" r="4" fill="#244add"/>
+  <!-- Geometric lettering drawn at the same cap height as the door frame. -->
+  <g fill="#fff" fill-rule="evenodd" transform="translate(206 64) scale(.92 1)">
+    <path d="M0 82V0H34C71 0 76 39 52 51L71 82H49L32 55H19V82ZM19 17V39H34C51 39 51 17 34 17Z"/>
+    <path d="M73 22H91V57C91 72 112 71 112 55V22H130V82H113V75C100 91 73 84 73 60Z"/>
+    <path d="M183 22H200V82H183V75C165 95 136 79 136 52S166 10 183 29ZM154 52C154 73 183 73 183 52S154 31 154 52Z"/>
+    <path d="M208 82V22H226V29C238 13 266 19 266 44V82H248V47C248 31 226 33 226 49V82Z"/>
+    <path d="M319 22H336V77C336 110 298 119 275 100L284 87C301 100 319 95 319 79V74C302 93 272 79 272 51S301 10 319 29ZM290 51C290 72 319 72 319 51S290 31 290 51Z"/>
+  </g>
+  <text x="300" y="193" fill="#b5ffed" font-family="sans-serif" font-weight="bold" font-size="14" text-anchor="middle" letter-spacing="5">STUDY ROOMS</text>
+</svg>

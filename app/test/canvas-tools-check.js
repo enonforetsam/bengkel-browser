@@ -153,6 +153,7 @@ async function run(browser) {
   await restored.locator('dialog input[accept*=".zip"]').setInputFiles({
     name: 'kopi-club.zip', mimeType: 'application/zip', buffer: bytes
   });
+  await restored.getByRole('button',{name:'Restore as new',exact:true}).click();
   await restored.locator('dialog .bk-status').filter({ hasText: 'Imported 1 project' }).waitFor();
   assert.equal(await persisted(restored, resized), expected, 'Restored image changed');
   await restored.close();

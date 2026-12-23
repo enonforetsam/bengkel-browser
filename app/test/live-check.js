@@ -26,7 +26,7 @@ const btn = (page,name) => page.getByRole('button',{name,exact:true});
       pages.push(page);
     }
     const [host,guest] = pages;
-    await host.goto(home);
+    await host.goto(home+'#/board');
     await btn(host,'Share').click();
     await btn(host,'Start live session').click();
     await host.locator('.lv-dialog .fn-check').filter({hasText:'Print the counter menu'}).locator('input').check();
